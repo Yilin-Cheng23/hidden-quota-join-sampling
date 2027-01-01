@@ -1,0 +1,4 @@
+laws 8 A,D,H 1 2 1 marks 34 max 1 ((1, 1), 2, 2) split 2 ((2, 2), 0, 3)
+laws 8 A,D,H 16 256 8 marks 34 max 1 ((2, 1), 0, 3) split 32 ((2, 2), 0, 3)
+laws 8 A,D,H 256 256 8 marks 34 max 1 ((2, 1), 0, 3) split 32 ((2, 2), 0, 3)
+laws 8 A,D,H 128 4096 4 marks 34 max 1 ((2, 1), 0, 3) split 1024 ((2, 2), 0, 3)

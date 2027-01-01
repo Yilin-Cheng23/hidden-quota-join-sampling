@@ -1,0 +1,1087 @@
+\documentclass[letterpaper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.08in,top=1in,bottom=1.03in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+\ifdefined\pdftrailerid
+  \pdftrailerid{}
+  \pdfinfoomitdate=1
+  \pdfsuppressptexinfo=15
+\fi
+\hypersetup{pdftitle={Supplement L. Refusals with a public list of possible supplies},pdfauthor={}}
+\renewcommand{\thesection}{L\arabic{section}}
+\renewcommand{\theequation}{L.\arabic{equation}}
+\newtheorem*{result}{Theorem L}
+\newtheorem{lemma}{Lemma}
+\renewcommand{\thelemma}{L.\arabic{lemma}}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\all}{\mathrm{all}}
+\newcommand{\flip}{\mathrm{flip}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\refp}{\mathrm{ref}}
+
+\newcommand{\ent}{\operatorname{Ent}}
+\newcommand{\locks}{\mathsf{lock}}
+\newcommand{\miss}{\mathcal M}
+\newcommand{\lo}{\mathrm{low}}
+
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+\begin{document}
+\begin{center}
+{\large Supplement L\par}
+\medskip
+{\LARGE\bfseries Refusals with a public list\\
+of possible supplies\par}
+\end{center}
+
+If every remaining supply would refuse the next page, a sampler can
+act on that answer without asking. Could a different sampler avoid a
+request even when the supplies disagree? We construct a public list
+that forces requests of this kind. Each alternative is tested against
+the same run on a stream with no files.
+
+\section{What the sampler can learn}\label{sec:statement}
+
+\paragraph{A sample of permissions.}
+Write $\log$ for the binary logarithm. Put
+\[
+ U=2^w,\qquad W=w+8,\qquad L=\ceil{\log W},\qquad
+ t_x=2^{\max(0,x-1)}\quad(0\le x\le w).
+\]
+The six lists start empty. An insertion adds a user fact $X(u,i)$ or a
+file fact $Z(v,i)$, where $i\in\{1,2,3\}$ and names have $w$ bits.
+There are at most $U$ facts, all distinct. A name may occur in several
+groups. At prefix $t$, group $i$ witnesses the cells of $X_i\times Z_i$.
+The answer set is the union
+\[
+ A_t=\bigcup_{i=1}^3 X_i\times Z_i,\qquad n=|A_t|,\qquad l=\min\{n,2\}.
+\]
+On every private tape the sampler must display an explicit $l$-subset
+of $A_t$ after each fact. For every fixed prefix and every such subset
+$F$ it must satisfy
+\begin{equation}\label{eq:law}
+ \left|\binom nl\Pr_\omega\{\mathrm{display}=F\}-1\right|\le\eps .
+\end{equation}
+The stream, the public information and the actual supply are fixed
+before the private tape $\omega$ is drawn. The probability averages
+all private words since startup. No independence across displays or
+guarantee at an adaptively selected prefix is required. The stream
+can stop without notice. A program that has seen only users must still
+be correct if files arrive next.
+
+\paragraph{Pages.}
+A supply is a nondecreasing bit allowance $K(t)\ge W$ for $1\le t\le U$.
+The sampler starts with one page. If it holds $p$ pages at fact $t$,
+the only request is for page $p+1$. The service grants it exactly when
+\[
+ p+1\le q(t),\qquad q(t)=\min\{2^{\fl{w/2}},\fl{K(t)/W}\}.
+\]
+A grant appends a permanent zeroed page at the prescribed address.
+The request may carry the current fact. Storing it counts as a write.
+A refusal has no side effects. There is no other signal about the
+actual supply.
+
+At every integer index $0\le x\le w$ let
+\[
+ b_x=\min\{\fl{x/2},\fl{\log q(t_x)}\},\qquad
+ Z(x)=x-2\log\frac W{W-x}.
+\]
+Here the one-argument function $Z$ adjusts the length index. We assume
+\begin{equation*}\tag{$A_{32}$}\label{eq:A}
+ Z(x)\le 6b_x+2b_{x-b_x}+2L+32\qquad(0\le x\le w).
+\end{equation*}
+The two levels can refer to different times. Increasing $b_x$ also
+moves the earlier measurement to the left. Section~\ref{sec:list} checks
+both indices as each supply changes.
+
+\paragraph{A public list.}
+Let $m=m(w)$ be a positive integer. The list contains $1\le d\le m$
+supplies satisfying \eqref{eq:A}. It is read-only and independent of
+the facts. Only the actual index is hidden. Every comparison of two
+runs on this list gives them identical public information.
+A header gives the length $d$ up to $w$ and an overflow flag beyond
+$w$. For a list of length at most $w$, a deterministic uniform evaluator gives an
+indexed candidate's exact quota, or its grant predicate, for a specified
+fact time. Including access and addressing, one evaluation takes at most
+$T_{\rm eval}=\poly(w)$ word operations and $O(w)$ working bits.
+Evaluating a candidate gives no signal about which one is in force.
+
+\paragraph{Costs.}
+A uniform $w$-bit RAM uses word access and copying, shifts, Boolean
+operations, comparison, branching, addition, subtraction and fresh
+independent uniform words. A page contains a fixed number of words.
+Apart from the page count, fixed registers and finite control, all
+retained state resides in the pages. The $O(K(t))$ bit limit holds
+throughout every update on every tape. It charges all held pages
+including slack, addresses, registers, controls, seeds, retained random
+bits, copies, metadata, scratch and displays. There is no free writable
+read position, elapsed-time signal, external store or replay of past
+facts or displays. Page operations count toward work.
+
+Count distinct fact times with a physical refusal by $Q_{\all}$. A time
+counts in $Q_{\flip}$ if it is strictly before the final fact and some
+refused request at that time has the following witness. Another entry of
+the same list, on identical facts and tape, produces the same interaction
+up to that request and grants it. This includes agreement on any earlier
+requests within the same update.
+
+\begin{result}
+Fix $3/4\le\eps<7/9$ and a positive integer $m=m(w)$. For all sufficiently
+large $w$, one uniform sampler attains error $3/4$ with polynomial worst-case word work
+per insertion including the display, at most one physical request per
+insertion and, on every tape,
+\begin{equation}\label{eq:upper}
+ Q_{\flip}\le Q_{\all}\le \min\{m-1,\fl{w/2}-1\}.
+\end{equation}
+Conversely, fix any program correct on the stated class. For all
+sufficiently large $w$, one can choose a list of at most $m$ supplies,
+one designated entry and one fixed stream of users alone such that
+\begin{equation}\label{eq:lower}
+ \E_\omega Q_{\all}\ \ge\ \E_\omega Q_{\flip}\
+ \ge\ c\min\{m-1,w\}.
+\end{equation}
+The constant $c>0$ and starting width may depend on the program and
+fixed error gap, uniformly in $m$. The lower bound allows multiple
+requests per fact and arbitrary work that completes each update.
+Its supplies have $q(t)=\fl{C(t)}$ with $C(1)=1$ and
+$1\le C(t')/C(t)\le\sqrt{t'/t}$ for $1\le t\le t'\le U$.
+The integer quota rises by at most one page per fact.
+\end{result}
+
+Theorem L is the worst-case list bound in the main paper. A singleton
+list permits zero refusals. Section~\ref{sec:filter} uses the blind sampler
+of Theorem U in Supplement U (\texttt{upper.pdf}) to prove
+\eqref{eq:upper}. Sections~\ref{sec:list}--\ref{sec:coupling} prove
+\eqref{eq:lower} from the model alone. A lower bound over unrestricted
+hidden supplies would leave open whether the necessary alternatives
+can coexist on a short public list.
+
+\section{Which requests to send}\label{sec:filter}
+
+\paragraph{The blind program.}
+Theorem U uses $\fl{\log(K(t_x)/W)}$ inside the minimum defining $b_x$.
+Since $K(t_x)/W\ge1$, flooring before the logarithm leaves its integer
+part unchanged. The page cap also leaves the clipped exponent unchanged.
+Thus Theorem U applies with $\Delta=32$ and gives error $3/4$ under
+\eqref{eq:law}, pathwise legality, the stated hard space bound and
+polynomial worst-case work. Its proof of the sampling law includes the
+finite-word implementation and simultaneous storage in Sections U3.12
+and U3.13.
+
+Section U1.2 schedules requests between boundaries
+$\tau_i=t_{2i}$, $1\le i\le\fl{w/2}$. Each epoch $[\tau_i,\tau_{i+1})$
+uses the following rule. If the committed table scale is $2^{u_{2i}}$ pages,
+the target is $2^{u_{2i}+1}$. The initial scale is one. Ask for the
+next page once per insertion until reaching the target or seeing the
+first refusal. Archive the current fact and a presence bit on each grant.
+Keep partial grants. Only a completed doubling raises the scale at the
+next boundary. No requests occur before $\tau_1$ or from the last
+boundary onward. Sampling updates continue on every insertion.
+This gives at most $\fl{w/2}-1$ refusal times. The request and commitment
+decisions use just the count of facts and past grants.
+
+\paragraph{Filtering.}
+When $d\le w$, keep the set $\mathcal B$ of candidate indices consistent with the
+physical replies, initially the whole list. At a proposed request set
+\[
+ \mathcal B_+=\{i\in\mathcal B:q_i(t)\ge p+1\},
+\]
+where $q_i$ is candidate $i$'s quota. Test the next page even
+when reaching the doubling target would require several more.
+\begin{enumerate}
+\item If $\mathcal B_+$ is empty, send nothing, return a refusal internally and
+keep $\mathcal B$.
+\item Otherwise request the page, even if $\mathcal B_+=\mathcal B$. On a grant, deliver
+the page and set $\mathcal B\gets \mathcal B_+$. On a refusal, report it and set
+$\mathcal B\gets \mathcal B\setminus \mathcal B_+$.
+\end{enumerate}
+When there is no proposed request, leave $\mathcal B$ alone. Two candidate quotas
+can change relative to each other without revealing which one is real.
+
+Fix the true entry, facts and private tape. Inductively the true index
+is in $\mathcal B$ and the blind program has the same state as in a direct run
+on that entry. A suppressed request would certainly fail. Its suppression
+changes no page, and we execute the full refusal branch, including
+stopping the search for this epoch and processing the unarchived fact
+as in Section U3.8. A physical request obtains exactly the direct reply,
+including the same address on a grant. The update of $\mathcal B$ keeps the
+true index and every other consistent entry. Since filtering uses no
+random words, the archive, backup updates, committed scales and displays
+agree tape by tape. This transfers the entire sampling law.
+
+Every physical refusal discards a nonempty $\mathcal B_+$ permanently, leaving
+at least the true index. The count is at most $d-1$, and it cannot exceed
+the direct count. When $d>w$, ignore the list and use Theorem U directly.
+Then $m-1\ge w$, proving \eqref{eq:upper} in this case too. The same
+fallback is safe whenever a public bound already gives $m>w$.
+
+\paragraph{What the comparison charges.}
+Use at most two $d$-bit masks and $O(w)$ scratch bits on the short-list
+branch. They fit by increasing the fixed word capacity per page by a
+constant and using the initial page, charged even at $K(t)=W$.
+The extra work per fact is $O(1+d(1+T_{\rm eval}))$, including evaluations
+on internally refused requests. The long-list branch needs only the
+size test. If the program ends with $p$ pages, its physical request count
+is $p-1+Q_{\all}$, since it starts with one page and requests at most
+once per insertion. The refusal bound alone gives no comparable limit
+on grants.
+
+\paragraph{Two entries.}
+At $w=64$ let A and B each offer three pages until they switch to
+$2^{32}$ at facts 10 and 33 respectively, with $K=Wq$. The slack in
+\eqref{eq:A} covers indices through 6 and $b_x=\fl{x/2}$ thereafter.
+Pages two and three arrive at facts 2 and 8. Both entries would refuse
+page four at 9, so the filter answers internally.
+
+At 10 the entries disagree, but the program makes no request.
+It retries at 32. If B is in force, stopping at 32 gives
+$(Q_{\all},Q_{\flip})=(1,0)$. Continuing through 33 gives $(1,1)$.
+These counts concern the allocation rule alone.
+
+Here B is a feasible floor under both entries. Run the blind program
+on that floor, issuing only the requests it knows will succeed. This
+incurs zero physical refusals on either entry and can yield a smaller
+archive on A. The argument applies to any common floor satisfying
+\eqref{eq:A} and computable within the evaluation bounds, or to a service that reveals
+the current quota. Theorem L concerns the worst list under the stated
+information restriction.
+
+\section{One list with paired early and late windows}\label{sec:list}
+
+Fix any correct program. To force a refusal, we shall first force a
+write on a different supply. Compared with the designated entry, this
+alternative offers more pages in an early window and fewer later.
+The later cap limits how much the program can learn from a test with
+files. This will force it to retain more of the earlier users.
+
+\subsection{Choosing the windows}\label{sec:raw}
+
+For all sufficiently large $w$ set
+\[
+ p_0=\fl{w/32},\qquad J=\fl{p_0/320},\qquad
+ h_j=5\left(1+\fl{\log\frac J{j+1}}\right)
+       \quad(0\le j<J).
+\]
+There are exactly $\fl{J/2^{r-1}}$ stages with $h_j\ge 5r$ for each
+positive integer $r$. Consequently the total height is small although
+a linear number of stages exceed any fixed threshold,
+\begin{equation}\label{eq:height}
+ S=\sum_{j=0}^{J-1}h_j
+   =5\sum_{r\ge1}\fl{J/2^{r-1}}\le10J\le p_0/32 .
+\end{equation}
+Define the early and late levels and their window endpoints by
+\begin{equation}\label{eq:geometry}
+ \begin{aligned}
+ a_j&=p_0+\sum_{i<j} h_i, & d_j&=a_j+S,\\
+ x_j&=6d_j+2a_{j+1}+2L, & y_j&=x_j-d_j .
+ \end{aligned}
+\end{equation}
+The levels extend to $j=J$, so $a_J=d_0$.
+The endpoints are chosen so that at $x_j$ a late level $d_j$
+looks back exactly to $y_j$. In particular, the early level
+$a_{j+1}=a_j+h_j$ would pay for the whole right endpoint in
+\eqref{eq:A} even with $x_j$ in place of $Z(x_j)$ and no slack.
+
+The designated entry has all bits $\sigma_j=0$. Add one entry for
+each $0\le j<k$, where $k=\min\{m-1,J-1\}$. It has just its $j$th
+bit set. We call it the high alternative at $j$ and call the designated
+entry low, referring to the early window only. The final stage has no
+high alternative.
+
+For each entry construct raw integer levels $\beta_z$ for $0\le z\le w$.
+Start with $\min\{\fl{z/2},p_0\}$. Apply the following changes in index
+order, first all early windows and then all late windows.
+\begin{equation}\label{eq:windows}
+ \begin{array}{c|cc|c}
+ \text{index }z & \sigma_j=0 & \sigma_j=1 &\text{after the window}\\ \hline
+ y_j-2h_j<z\le y_j & a_j & a_{j+1} &a_{j+1}\\
+ x_j-2h_j<z\le x_j & d_{j+1} & d_j &d_{j+1}
+ \end{array}
+\end{equation}
+Hold the last column through the next window's left endpoint.
+After the last late window use $\beta_\infty=\fl{(w-4L)/8}$ instead.
+
+Indeed the differences between successive early endpoints are
+$5h_j+2h_{j+1}$, and the late differences are $6h_j+2h_{j+1}$.
+The early windows start at $7p_0+5S+2L>2(p_0+2S)$ and end by
+$7p_0+12S+2L<8p_0+2L$. The late ones start at $8p_0+6S+2L$
+and end by $8p_0+14S+2L<w/3$. These inequalities follow by expanding
+\eqref{eq:geometry} and using \eqref{eq:height}. All windows are disjoint.
+The raw levels are nondecreasing and at most $\fl{z/2}$. For the last
+jump, $\beta_\infty\ge p_0+2S$ and $2\beta_\infty\le w/4\le x_{J-1}$
+for large widths.
+
+\subsection{Paying for the earlier index}\label{sec:defect}
+
+For an integer level sequence $e$ write
+\[
+ \mathcal D_e(z)=Z(z)-6e_z-2e_{z-e_z}-2L .
+\]
+We check $\mathcal D_\beta(z)\le16$ everywhere. Before the last jump
+it suffices to cover $z$ itself.
+
+\paragraph{Through the first late left endpoint.}
+On the initial ramp $6\fl{z/2}+2L\ge z$. Once $\beta_z\ge p_0$,
+if $z-\beta_z<2p_0$ then $z<3\beta_z$. Otherwise the earlier level is
+at least $p_0$ too, covering all indices through $8p_0+2L$. From there
+to $x_0-2h_0$, the levels are at least $d_0$ now and $p_0$ earlier,
+and $6d_0+2p_0+2L=x_0-2h_0$.
+
+\paragraph{Inside a late window.}
+For $\sigma_j=1$, $\beta_z=d_j$ and
+$y_j-2h_j<z-d_j\le y_j$. This is precisely the early window with
+level $a_{j+1}$, so \eqref{eq:geometry} covers $x_j$.
+For $\sigma_j=0$, the higher late level $d_j+h_j$ moves the earlier
+index farther back. It is still greater than $y_j-3h_j$.
+For $j>0$ the latter exceeds $y_{j-1}$ by $5h_{j-1}-h_j>0$,
+and for $j=0$ it exceeds $2p_0$ at large widths. Thus the earlier
+level is at least $a_j$, and
+\[
+ 6(d_j+h_j)+2a_j+2L=x_j+4h_j.
+\]
+
+\paragraph{Between late windows.}
+For $x_{j-1}<z\le x_j-2h_j$ we have $\beta_z=d_j$.
+If $z-d_j>y_{j-1}$, the earlier level is at least $a_j$,
+covering $6d_j+2a_j+2L=x_j-2h_j$. Otherwise
+\[
+ y_{j-1}-h_{j-1}<z-d_j\le y_{j-1},\qquad
+ z\le x_{j-1}+h_{j-1}.
+\]
+Even on low the earlier level is at least $a_{j-1}$.
+This covers through $6d_j+2a_{j-1}+2L=x_{j-1}+4h_{j-1}$.
+
+\paragraph{After the last jump.}
+If $z-\beta_\infty\le x_{J-1}$, then
+$z\le w/3+\beta_\infty\le6\beta_\infty$ for large $w$.
+Otherwise both levels equal $\beta_\infty$. Write $v=w-z$.
+Using $8\beta_\infty\ge w-4L-8$ and $L<\log W+1$ gives
+\[
+ \mathcal D_\beta(z)
+ \le 8-v+2L-2\log W+2\log(8+v)
+ \le 10-v+2\log(8+v)\le16.
+\]
+The last expression decreases for $v\ge0$. This is where the logarithmic
+adjustment in $Z$ covers the terminal plateau.
+
+\subsection{Slowing each increase without revealing it early}\label{sec:smoothing}
+
+First limit growth at even indices and hold the result at the next odd
+index,
+\begin{equation}\label{eq:c}
+ c_z=\min_{\substack{0\le s\le z\\ s\ {\rm even}}}
+          \left(\beta_s+\fl{\frac{z-s}{2}}\right).
+\end{equation}
+Thus $c_0=c_1=0$, $c_{2i}=\min\{c_{2i-2}+1,\beta_{2i}\}$ and
+$c_{2i+1}=c_{2i}$ when in range. The sequence is nondecreasing and
+bounded by $\beta$.
+
+\begin{lemma}\label{lem:smooth}
+For every entry, $\mathcal D_c(z)\le17$. There is a continuous
+interpolation $C$ as in Theorem L such that $K(t)=\fl{WC(t)}$ has
+$\mathcal D_b(z)\le25$ and
+\begin{equation}\label{eq:rawcap}
+ q(t)\le 2^{\beta_{\sigma(t)}},\qquad
+ \sigma(t)=\min\{w,1+\fl{\log t}\}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+We first bound the effect of moving the two indices together.
+For any indices $s,r$,
+\begin{equation}\label{eq:two}
+ Z(\min\{s,r+\beta_s\})\le 6\beta_s+2\beta_r+2L+16 .
+\end{equation}
+If $s-\beta_s\le r$, use the raw bound at $s$ and monotonicity.
+Otherwise the integer sequence $i-\beta_i$ starts at zero and rises
+by at most one per step, so some $i\le s$ satisfies $i-\beta_i=r$.
+Then $i\le r+\beta_s<s\le w$. Since
+$0<Z'(z)=1-2/((W-z)\ln 2)\le1$, the increase in $Z$ from $i$ to
+$r+\beta_s$ is at most $\beta_s-\beta_i$. The increase on the
+right of the raw bound is six times as large.
+
+Take minimizers $s,r$ in \eqref{eq:c} for $z$ and $i=z-c_z$.
+Let $\mu=c_z-\beta_s$ and $\nu=c_i-\beta_r$. Both are nonnegative, and
+\[
+ \begin{aligned}
+ z-\min\{s,r+\beta_s\}
+ &=\max\{z-s,i-r+\mu\}\\
+ &\le\max\{2\mu,\mu+2\nu\}+1
+ \le6\mu+2\nu+1 .
+ \end{aligned}
+\]
+Apply the slope bound to \eqref{eq:two}. The terms with $\mu,\nu$
+replace $\beta_s,\beta_r$ by $c_z,c_i$ and cost just one unit of slack.
+
+Set $C(t)=1$ for $1\le t\le2$. For $1\le i\le\fl{w/2}$
+and $t_{2i}\le t\le\min\{4t_{2i},U\}$, put
+\begin{equation}\label{eq:C}
+ C(t)=2^{c_{2i-2}}
+ \begin{cases}
+ 1 &\text{if } c_{2i}=c_{2i-2},\\
+ \sqrt{t/t_{2i}} &\text{if } c_{2i}=c_{2i-2}+1.
+ \end{cases}
+\end{equation}
+The values agree at shared endpoints. On each interval $C$ is
+nondecreasing and $C(t)/\sqrt{t}$ is nonincreasing, proving the ratio
+bounds across intervals as well. For $t\ge2$,
+$C(t)\le\sqrt{t/2}\le 2^{\fl{w/2}}$, including odd $w$ at $t=U$.
+Hence $\fl{\fl{WC(t)}/W}=\fl{C(t)}=q(t)$. For consecutive integers
+from $t\ge2$,
+\[
+ 0\le C(t+1)-C(t)
+ \le (\sqrt{t+1}-\sqrt t)/\sqrt 2 <1 .
+\]
+The first two values are equal. This proves the one-page increment bound.
+
+At indices $2i,2i+1$ in range, the measured level $b$ is $c_{2i-2}$.
+At the odd index the growth factor is at most $\sqrt2$, so flooring
+does not raise the level. At indices 0 and 1 the level is zero. Thus
+$c_z-1\le b_z\le c_z$ and
+\[
+ b_{z-b_z}\ge b_{z-c_z}\ge c_{z-c_z}-1.
+\]
+The loss is at most $6+2$ beyond 17. Finally, throughout the interval
+in \eqref{eq:C}, $C(t)\le2^{c_{2i}}\le2^{\beta_{2i}}$ and
+$\sigma(t)\ge2i$, proving \eqref{eq:rawcap}.
+\end{proof}
+
+The defect 25 describes the supplies themselves. Section U1.2 separately
+allows a defect of 41 for the levels the blind program can commit after
+observing any supply satisfying \eqref{eq:A}.
+
+\paragraph{Which replies can differ.}
+Set $s_j=2^{y_j-2h_j}=t_{y_j-2h_j+1}$. Compare the low entry with the
+high alternative at $j$. Strictly before $s_j$ they have identical
+quotas. Formula~\eqref{eq:C} uses only raw levels through $2i$ at times
+starting at $t_{2i}$. Through $t_{y_j}$ the high raw levels dominate
+the low ones, hence so do their even minima and their interpolations.
+Indeed $\log C$ in \eqref{eq:C} interpolates linearly between the
+two endpoint levels in log time. By \eqref{eq:rawcap}, the quotas
+before $s_j$ are at most $2^{a_j}$. Through $t_{y_j}$ they are at most
+$2^{a_j}$ on low and $2^{a_{j+1}}$ on high. In the late window the order
+can reverse. The high alternative has quota at most $2^{d_j}$
+through $t_{x_j}$.
+
+To check that the list entries are distinct, consider the first
+window where two entries differ. At the last even index $e\le y_j-2h_j$,
+both minima have reached $a_j$. This holds initially by the long first
+plateau. After each preceding early window the gap of $5h_{j-1}$
+indices contains at least $h_{j-1}$ even indices, enough to reach
+the next base by the recurrence for $c$. Thus at $e+2$ the high
+minimum increases by one while the low one stays put. At
+$t_{e+4}\le t_{y_j}$ the difference is visible in the quotas.
+Observing a difference still requires a request.
+
+\paragraph{Evaluating an entry.}
+There are $k+1\le J\le w$ entries. The public parameter $k$ and the
+entry index suffice, without representing a possibly much larger $m$.
+Compute $h_j$ by the bit length of $\fl{J/(j+1)}$, multiplied by five.
+Scan once for $S$. For each needed even index, rescan the cumulative
+sums in \eqref{eq:geometry} to find its level and update the recurrence
+in \eqref{eq:c}. Retain only the two successive values needed in
+\eqref{eq:C}. In the growing case the integer quota is
+\[
+ \operatorname{isqrt}\!\left(\fl{\frac{t\,2^{2c_{2i-2}}}{t_{2i}}}\right),
+\]
+where $\operatorname{isqrt}$ takes the floor of the square root.
+At $t=U$ use the last interval if the logarithmic index extends past
+$w$. The counters, time including its possible endpoint $2^w$, and
+all shifted integers fit in a constant number of words. Shifts, comparisons
+and addition or subtraction suffice for long division, multiplication
+and testing successive bits of the square root in polynomial work.
+This evaluator uses $O(w)$ bits and supplies no private index.
+
+\section{Two user blocks and a possible continuation}\label{sec:test}
+
+The measured stream visits the $J$ stages in order and contains users
+alone. Fix the list throughout. At stage $j$ temporarily abbreviate
+$x=x_j$, $y=y_j$, $a=a_j$ and $h=h_j$, and define
+\begin{equation}\label{eq:sizes}
+ \begin{aligned}
+ D&=2^{d_j},& P&=2^{x-8},& Q&=P/D=2^{y-8},\\
+ M_0&=2^{a+h},& R&=\sqrt P=2^{L-4}M_0D^3,& Q/R&=R/D .
+ \end{aligned}
+\end{equation}
+These are local sizes. In particular $Q$ is a block length, distinct
+from the refusal counts. All lengths are integer powers of two since
+$x$ is even. Uniformly across stages, $Q/(WR)$ tends to infinity.
+The identity for $R$ is \eqref{eq:geometry} divided by two in the
+exponent. It will convert a bound on retained information into a
+fraction of the early page allowance.
+
+\subsection{The measured stream}\label{sec:measured}
+
+Let $V$ be the largest power of two at most $U/(2(J+5))$. Allocate
+disjoint domains of $V$ names each for the $J$ user stages, one extra
+user domain and two file domains. Reserve one more user name outside
+them all. This fits since $(J+3)V+1\le U$.
+A block of length $\ell$ partitions its domain into $\ell$ equal slots
+and inserts one uniformly chosen name from each slot in slot order.
+All choices are independent, even across blocks sharing a domain.
+Each block at this stage has length at most $P$, and
+\[
+ \log(V/P)=w-\ceil{\log(2(J+5))}-x+8\ \ge\ W/2
+\]
+at large widths since $x<w/3$. Hence all slots exist, with at least two
+choices. We call these unconditioned draws the reference law.
+
+Use the stage's user domain first for a block of $Q$ users in group 3
+and then for $R$ users in group 2. The stage ends here. In particular
+there is no group-1 singleton between stages. Let $v_j$ be its final
+fact time, with $v_{-1}=0$. The two exit times satisfy
+\begin{equation}\label{eq:exits}
+ v_{j-1}<s_j< v_{j-1}+Q < v_j=v_{j-1}+Q+R
+ \le4Q<t_{y_j}.
+\end{equation}
+Indeed each of $Q,R$ at least doubles between stages by the endpoint
+spacings. The sums of previous lengths are at most the corresponding
+current lengths. Also $Q/s_j=2^{2h-8}\ge4$, and
+$y_{j+1}-2h_{j+1}=y_j+5h_j$ gives $s_{j+1}>t_{y_j}$. Thus the intervals
+$[s_j,v_j]$ are disjoint. The first block can begin before $s_j$.
+We will subtract all pages already held by $s_j-1$, including any
+granted in the first block.
+
+\subsection{A test of what survived}\label{sec:continuation}
+
+Take a listed high alternative at $j$. Fix any earlier stage facts
+from the measured law, before drawing the two current blocks. In a
+test, keep the history through $v_j$ and replace everything after it.
+Read the four segments of the test in row order, users then files in
+each row. The entries give block lengths.
+\begin{equation}\label{eq:blocks}
+ \begin{array}{c|ccc|ccc}
+ &\multicolumn{3}{c|}{\text{users}}&\multicolumn{3}{c}{\text{files}}\\
+ \text{position} &X_3&X_2&X_1&Z_1&Z_2&Z_3\\ \hline
+ 1& Q & R & 1 & P & R & 1\\
+ 2& P & R & 1 & P & R & 1
+ \end{array}
+\end{equation}
+The first two entries of row 1 are the measured blocks. Complete the
+user segment with a singleton from the same domain. Use the first
+file domain for the rest of row 1, then the extra user and second file
+domains for row 2. Append the reserved user as one fixed group-3 fact.
+All facts are distinct, including when two groups contain the same
+name. The length including earlier stages is at most
+\[
+ 4Q+1+3(P+R+1)+1\le t_x=128P .
+\]
+Thus on the high alternative every state of the test uses at most
+$D$ held pages. At the two earlier exits in \eqref{eq:exits} the cap is
+$M_0\le D$.
+
+Let $M=\sum_i |X_i|\,|Z_i|$ at the final test prefix. It is independent
+of the within-block choices. Earlier stages contribute at most $R$ users
+of group 2 and $Q$ of group 3. The three rectangle areas are therefore
+$4P$, at most $3R\cdot 2R$ and at most $2(P+2Q+1)$.
+The pairwise overlaps have total size at most
+$4R+4+6R$ by using the smaller side on each axis in each intersection.
+In particular, with $\Lambda=10R+4$,
+\begin{equation}\label{eq:area}
+ 4P\le M\le18P,\qquad M-\Lambda\le n\le M .
+\end{equation}
+Choose a uniform target name independently in each of the four segment
+domains. The user and file targets of a row specify one cell.
+Let $F$ be the unordered pair of these distinct cells. The two domains
+on each axis separate the positions. Neither earlier users nor the
+reserved last user can witness a target.
+
+Only the tests contain files. The measured stream takes the next
+stage after $v_j$, if any. The same program, list and high entry must
+serve both streams. Under the reference law the two exit states thus
+have exactly their measured distributions. We average over the entering
+state induced by all startup randomness, even with the earlier facts fixed.
+
+\section{Eight ways to witness one displayed pair}\label{sec:laws}
+
+If the program can still display the target pair, how much can the
+block inputs vary while leaving its state unchanged? We first identify
+facts that must be common to all such inputs. Then we use
+\eqref{eq:law} to quantify how often the program must distinguish a
+missing fact from a present one.
+
+\subsection{Forcing hits and misses}\label{sec:sources}
+
+A block hits if it contains the target of its segment. Conditional on
+the four targets, sample each block separately from its reference law
+conditioned to hit or to miss as specified below. The targets themselves
+retain their uniform law. For a singleton witness choice $i$ in a row,
+force misses before $i$ and hits from $i$ onward in each of the two
+orders $3,2,1$ and $1,2,3$. The sets of hit labels on the two axes
+intersect in exactly $\{i\}$. For example, to make group 2 the sole
+witness, miss $X_3$ and $Z_1$ and hit the other four blocks.
+
+Index the eight sources by
+\begin{equation}\label{eq:laws}
+ \mathcal F=\{11,12,13,21,23,31,33,(\{2,3\},2)\}.
+\end{equation}
+In $ij$ choose $i$ in row 1 and $j$ in row 2.
+For the last source, hit all three user blocks in row 1 and miss
+only $Z_1$ there. Row 1 then has witnesses 2 and 3. Use the singleton
+rule for witness 2 in row 2. We will see in Section~\ref{sec:charges}
+why using this one source in place of separate sources 22 and 32
+matters. For comparison, source $\star$ hits all twelve blocks.
+Every source makes $F$ legal, and none uses the program's random words.
+
+\subsection{What a positive response certifies}\label{sec:locks}
+
+Fix the targets and record the program states $S_0,\ldots,S_{12}$
+at entry to the current stage and at the twelve block exits. Each
+state includes the whole charged configuration. At fixed supply and
+block boundaries, a state together with the following facts and fresh
+private words determines how to continue. Even if the number of random
+words used is variable, the unread words are fresh. Each possible
+finite execution prefix fixes only the words it has consumed.
+
+Write $T_i$ for the input of block $i$, $\pi_i$ for its reference law,
+and $K_i(s_i\mid s_{i-1},T_i)$ for its transition probability, including
+all service interactions. If $\mu$ is the entry law, the reference
+mass of a record and its inputs is
+\begin{equation}\label{eq:factor}
+ \mu(s_0)\prod_{i=1}^{12}
+       \pi_i(T_i)K_i(s_i\mid s_{i-1},T_i).
+\end{equation}
+At a fixed record of positive mass, normalizing the individual factors
+gives independent block posteriors. Each depends on just its two boundary
+states. The states themselves need not be independent.
+
+A block \emph{locks} its target when the reference posterior gives a hit
+probability of one. Let $v_f$ denote the conditional probability, given
+the record and targets, of displaying $F$ after the reserved final
+fact, under source $f$. This probability is a common function of the
+last state and the targets for every source including $\star$.
+
+\begin{lemma}\label{lem:locks}
+On each reference record of positive mass with positive response,
+each row has a group whose two blocks lock their respective targets.
+For fixed targets, at most one of the eight sources in \eqref{eq:laws}
+can give such a record positive mass.
+\end{lemma}
+\begin{proof}
+If a row lacked such a group, choose for each label one of its two
+blocks that could miss. The three chosen blocks are distinct.
+By \eqref{eq:factor} those misses can occur together on the same
+record in the reference experiment. They leave the row's cell
+unwitnessed, yet the identical last state gives a positive probability
+of displaying it. This contradicts legality on every tape.
+
+Each forced law is supported on reference inputs. Thus the locked
+labels on a source record must be among that source's actual witnesses.
+The Cartesian products of the two witness sets are disjoint across
+\eqref{eq:laws}. Even when a row locks more than one label, any
+locked pair identifies a unique source among the eight.
+\end{proof}
+
+\subsection{A probability gap paid for by missing facts}\label{sec:gap}
+
+Write $\E_f$ for expectation over targets, blocks and all private
+randomness in source $f$, still fixing the earlier facts. For
+$\Gamma=M^2/((M-\Lambda)(M-\Lambda-1))=1+o(1)$, the individual
+subset bounds \eqref{eq:law} and \eqref{eq:area} give
+\begin{equation}\label{eq:gap}
+ \begin{aligned}
+ \sum_{f\in\mathcal F}\E_f v_f-\E_\star v_\star
+ &\ge \frac{2}{M^2}\bigl[8(1-\eps)-(1+\eps)\Gamma\bigr]\\
+ &=\frac{2}{M^2}\bigl[7-9\eps-o(1)\bigr],
+ \qquad \E_f v_f=O(P^{-2}).
+ \end{aligned}
+\end{equation}
+Indeed every fixed input in each source supports the specified pair.
+Its probability is at least $2(1-\eps)/M^2$ and at most
+$2(1+\eps)\Gamma/M^2$. These estimates average over startup words
+before we average over the input choices. They require the probability
+of the whole pair. At $\eps=7/9$ this comparison loses its positive
+gap.
+
+For block $i$ of length $\ell_i$, put
+\[
+ p_i=\ell_i/V,\qquad
+ \widehat p_i=\Pr_{\refp}\{\text{hit in }i\mid S_{i-1},S_i,
+                             \text{targets}\},\qquad
+ \delta_i=(1-\widehat p_i/p_i)_+ .
+\]
+The hit probability before seeing the states is $p_i$, since the
+target belongs to exactly one slot. In \eqref{eq:factor}, forcing
+a hit multiplies the corresponding transition mass, summed over
+$T_i$, by $\widehat p_i/p_i$. For a miss the multiplier is
+$(1-\widehat p_i)/(1-p_i)$.
+
+Let $\miss_f$ consist of the blocks forced to miss under $f$.
+On a record with positive source mass the ratio of its mass under
+$\star$ to that under $f$ is
+\[
+ \prod_{i\in\miss_f} r_i,\qquad
+ r_i=\frac{\widehat p_i(1-p_i)}{p_i(1-\widehat p_i)}.
+\]
+Each denominator is positive there. When $r_i<1$ we have
+$\widehat p_i<p_i\le1/2$, so
+$1-r_i=\delta_i/(1-\widehat p_i)\le 2\delta_i$.
+Clipping each factor at one gives
+$1-\prod_i r_i\le\sum_i(1-r_i)_+\le2\sum_i\delta_i$.
+By Lemma~\ref{lem:locks}, the comparison mass for a positive response
+is used at most once when we subtract it on the eight supports.
+Any remaining mass under $\star$ only reduces the difference. Thus
+\begin{equation}\label{eq:cs}
+ \begin{aligned}
+ \sum_{f\in\mathcal F}\E_f v_f-\E_\star v_\star
+ &\le 2\sum_{f\in\mathcal F}\ \sum_{i\in\miss_f}\E_f[v_f\delta_i]\\
+ &\le 2\sum_{f\in\mathcal F}\ \sum_{i\in\miss_f}
+       \sqrt{\E_f v_f\ \E_f[v_f\delta_i^2]} .
+ \end{aligned}
+\end{equation}
+The second line applies Cauchy--Schwarz with weight $v_f$.
+We call the particular miss $i$ in a summand the marked block.
+The task is now to bound the second moment in that summand in terms
+of pages used at the two measured exits.
+
+\section{What the two exit states can encode}\label{sec:entropy}
+
+Let $N_1,N_2$ count the pages with nonzero contents at the exits of the
+first two blocks. Define
+\begin{equation}\label{eq:Aearly}
+ A'=1+\E_{\refp}(N_1+N_2).
+\end{equation}
+At stage $j$ on the high entry, average over both measured blocks
+and all private words. Fix the earlier facts alone. In particular, no
+target hit or successful display is assumed.
+
+\subsection{A sparse description of a state}\label{sec:sparse}
+
+For block $i$ let $\mathcal I_i$ be the divergence in bits of its
+reference posterior at the two boundary states from $\pi_i$. For
+laws $p,q$ this means $\sum_{p_z>0}p_z\log(p_z/q_z)$. Entropy is
+$\ent(p)=-\sum_{p_z>0}p_z\log p_z$.
+Conditional on a fixed reference entrance $S_{i-1}=s$, averaging over
+the exit gives
+\begin{equation}\label{eq:information}
+ \E_{\refp}[\mathcal I_i\mid S_{i-1}=s]
+ = I_{\refp}(T_i;S_i\mid S_{i-1}=s)
+ \le \ent_{\refp}(S_i\mid S_{i-1}=s).
+\end{equation}
+The block input is fresh at entry, so its prior is still $\pi_i$.
+The equality follows by expanding the log likelihood ratio of the
+posterior to this prior. The inequality drops the nonnegative entropy
+of the exit conditional also on the block input.
+
+Encode the held-page count, the nonzero-page count, all registers and
+finite control in a fixed-length header. For each nonzero page, give
+its address and contents in order of address. The remaining pages are
+known to be zero. The header determines the code length, so this is a
+prefix-free description using $O(W(1+N_i))$ bits for exit $i=1,2$.
+Every count or page address fits in $O(W)$ bits by the quota cap.
+The constants include the fixed page size. The public list and the
+fixed block times need no state-dependent description. Any retained
+workspace for accessing the list is already in the encoded state.
+For state probabilities $p_s$ and prefix-free lengths $l_s$, Jensen's
+inequality gives $\sum_{p_s>0} p_s\log(2^{-l_s}/p_s)\le
+\log\sum_s2^{-l_s}\le0$. Hence entropy is at most mean length.
+Averaging \eqref{eq:information} over the actual reference entrances gives
+\[
+ \E_{\refp}\mathcal I_1,\ \E_{\refp}\mathcal I_2=O(WA').
+\]
+For every later block the same description uses $O(WD)$ bits on
+every path, so its entropy bound holds at each reachable fixed entrance.
+The distinction lets us charge the early exits for pages that actually
+contain information even if many other pages have been granted.
+
+\subsection{A uniformly chosen target}\label{sec:slot}
+
+Consider one block of length $\ell$ at fixed reference boundary states.
+Let $\nu=V/\ell$, $p=1/\nu$, and omit the block subscript from
+$\mathcal I,\widehat p,\delta$. For a fresh uniform target $Y$ in the
+domain, the posterior hit probability $\widehat p(Y)$ is its probability
+in its own slot. Then
+\begin{equation}\label{eq:slot}
+ \begin{aligned}
+ \Pr_Y(\locks)&\le \mathcal I/(V\log\nu),\\
+ \E_Y(\sqrt{\widehat p/p}-1)^2&\le (\ln2)\mathcal I/\ell,\\
+ \E_Y\delta^2&\le 4(\ln2)\mathcal I/\ell .
+ \end{aligned}
+\end{equation}
+To see the first bound, let $\pi'_r$ be the posterior distribution
+in slot $r$. The prior is a product of uniform slot distributions.
+Entropy subadditivity gives
+\[
+ \mathcal I=\ell\log\nu-\ent(T\mid\text{fixed states})
+ \ \ge\ \sum_{r=1}^{\ell}(\log\nu-\ent(\pi'_r)).
+\]
+A slot can lock a name only if its posterior is deterministic. Each
+such slot locks one name and contributes $\log\nu$ bits.
+
+For slot masses $p'_z>0$ use $-\ln t\ge1-t$ at $t=\sqrt{p/p'_z}$
+to obtain
+\[
+ \sum_z(\sqrt{p'_z}-\sqrt p)^2
+ =2-2\sum_z\sqrt{p'_z p}
+ \le\sum_{z:p'_z>0}p'_z\ln(p'_z/p).
+\]
+Summing over slots and dividing by $Vp=\ell$ proves the second bound
+in \eqref{eq:slot}. The last uses $1-u\le2(1-\sqrt u)$ on $[0,1]$.
+No independence of the posterior slots is required.
+
+\subsection{One forced block and the effect of a previous hit}\label{sec:tilt}
+
+We need one contribution per segment. On a segment with the marked
+miss use $\delta_i^2$ and discard its lock requirement. On each other
+segment keep the lock for a chosen witness from Lemma~\ref{lem:locks}.
+In the bounds below, use $B=A'$ at the first two exits and $B=D$
+in each of the three later segments. A required lock on a singleton
+always costs at most one.
+
+First consider a marked miss or the first forced hit in its segment.
+We can integrate out later transitions in that segment since their
+conditional masses sum to one. Each preceding miss has multiplier at
+most $(1-p_i)^{-1}\le2$, and there are at most two. In the remaining
+reference experiment the target is independent of the record.
+For a marked miss, bound its own multiplier by two as well. By
+\eqref{eq:information}--\eqref{eq:slot} this costs $O(WB/\ell)$ in
+expected squared deficit. For a first forced hit, the multiplier on a
+lock is $1/p=V/\ell$. Its lock probability is thus at most
+\[
+ O\!\left(\frac{V}{\ell}\frac{WB}{V\log(V/\ell)}\right)
+ =O(B/\ell)
+\]
+since $\log(V/\ell)\ge W/2$. These are bounds on expectations after
+the indicated changes of law.
+
+One remaining case needs care. In the merged source, a lock on
+$X_2$ in row 1 may be needed after a forced hit on $X_3$. The first
+transition then biases the target seen at the next entrance. For
+example, record the name drawn in the first slot of the block of
+length $Q$. It agrees with a fresh uniform target with probability
+$1/V$. Under a forced hit it agrees with probability $1/Q$.
+
+Let $G(S_1,Y)$ be the probability of the required second-block lock
+from state $S_1$ with the hit on target $Y$ forced. The reference law
+of $(S_0,S_1,Y)$ has a fresh target independent of both states. Forcing
+the first hit multiplies that law by $L_1=\widehat p_1/p_1$ after
+summing out the first block input. The desired probability satisfies
+\begin{equation}\label{eq:tilt}
+ \begin{aligned}
+ \E_{\refp}[L_1 G]
+ &\le 2\E_{\refp}G+2\E_{\refp}(\sqrt{L_1}-1)^2\\
+ &=O(A'/R+WA'/Q)=O(A'/R).
+ \end{aligned}
+\end{equation}
+Indeed $0\le G\le1$ and
+$L_1=(1+(\sqrt{L_1}-1))^2\le 2+2(\sqrt{L_1}-1)^2$.
+It is in $\E_{\refp}G$ alone that we use a fresh target at the second
+entrance. There the first transition has its reference
+law, so the first-hit estimate uses the reference mean entropy bound
+for exit 2. The second expectation is paid for by exit 1 in
+\eqref{eq:slot}. The last step uses $Q/(WR)\to\infty$.
+
+\newpage
+\section{From a marked miss to a write on a new page}\label{sec:charges}
+
+\subsection{Multiplying the four bounds}\label{sec:products}
+
+Fix source $f$ and mark $i$. For each possible witness pair form the
+product of $\delta_i^2$ and the three required lock indicators on the
+other segments. By Lemma~\ref{lem:locks} and $v_f\le1$, their sum
+bounds $v_f\delta_i^2$. There is one product for a singleton source
+and two for the merged source.
+
+Integrate each product from the last segment back to the first.
+Given the preceding history, each segment draws an independent target,
+then its blocks under their specified conditions. Replace the last
+factor by its conditional bound for every entrance, then do the same
+for the third and second factors. The first factor retains its original
+entry distribution, so the averaged entropy bounds suffice there.
+This argument allows dependence among the lock events.
+
+\begin{lemma}\label{lem:marks}
+For each marked block $i$ of a source $f$ in \eqref{eq:laws},
+\begin{equation}\label{eq:marks}
+ P^2\,\E_f[v_f\delta_i^2]=O(A'D^3W/R).
+\end{equation}
+The constants are uniform over the stage, earlier facts and list size.
+\end{lemma}
+\begin{proof}
+Include a factor $P$ with each row's two segment estimates, so their
+product includes the $P^2$ on the left. In the following calculations
+we suppress uniform constant factors. Call labels 1 and 3 outer and
+label 2 middle.
+
+\paragraph{Row 2.}
+With no mark, an outer needs a long lock and a singleton, costing
+$P(D/P)=D$. The middle costs $P(D/R)^2=D^2$.
+If a miss is marked, its length times the opposite required lock length
+is at least $PR$. Indeed the middle can miss only a long block and
+needs the opposite middle. An outer can miss a long or middle block
+and needs the opposite long block. Hence any marked row 2 costs at most
+$P D^2W/(PR)=D^2W/R$.
+
+\paragraph{Row 1 without a mark.}
+For witness 1 the cost is $P(D/P)=D$. Witness 2 costs
+$P(A'/R)(D/R)=A'D$, including the second hit in \eqref{eq:tilt}.
+Witness 3 costs $P(A'/Q)=A'D$. Since $A'\ge1$, the largest cost is
+$A'D$. This already proves the required product bound if the mark is
+in row 2.
+
+\paragraph{Row 1 with a mark.}
+The second column identifies the marked miss by label. The
+other axis supplies the lock. The last column gives every compatible
+second witness.
+\begin{equation}\label{eq:rows}
+ \begin{array}{cc|c|c|c}
+ \text{witness}&\text{mark}&P\cdot\text{miss}\cdot\text{lock}
+        &\text{row 1 bound}&\text{row 2}\\ \hline
+ 1& X_3,\ X_2 & P(WA'/\ell)(D/P),\ \ell=Q,R
+        & A'DW/R & 1,2,3\\
+ 2& Z_1 & P(WD/P)(A'/R) & A'DW/R & 1,2,3\\
+ 3& Z_1 & P(WD/P)(A'/Q) & A'DW/Q & 1,2,3\\ \hline
+ 2& X_3 & P(WA'/Q)(D/R) & A'D^2 W/R & 1,3\\
+ 3& Z_2 & P(WD/R)(A'/Q) & A'D^2 W/R & 1,3
+ \end{array}
+\end{equation}
+The first three lines allow cost $D^2$ in row 2. In the last two lines
+$Q=P/D$ introduces an extra $D$, but row 2 costs only $D$.
+Indeed the only source pairing a first witness 2 or 3 with a second
+witness 2 is $(\{2,3\},2)$. Its only first-row miss is $Z_1$, already
+above the line. Summing over the at most two witness choices proves
+\eqref{eq:marks}.
+\end{proof}
+
+For instance, in source 23 a marked miss on $X_3$ in row 1 costs
+$P(WA'/Q)(D/R)$, which the outer second witness multiplies by $D$.
+Replacing the merged source by a separate 22 would permit the same
+miss with a multiplier $D^2$. That estimate loses a factor of $D$
+in \eqref{eq:marks}. The eight sources preserve the probability gap
+while excluding this combination.
+
+\subsection{How many pages must contain data?}\label{sec:writes}
+
+There are seven singleton sources with four misses each. The merged
+source has three misses, so \eqref{eq:cs} contains 31 terms, or 34
+marked cases when its two possible witness pairs are counted separately.
+Since $M\le18P$ and the bracket in \eqref{eq:gap} tends to
+$7-9\eps>0$, multiplication by $P^2$ gives, for constants
+$c_\eps>0$ and $C_1<\infty$,
+\begin{equation}\label{eq:ink}
+ \begin{aligned}
+ c_\eps
+ &\le 2\sum_{f\in\mathcal F}\ \sum_{i\in\miss_f}
+      \sqrt{(P^2\E_f v_f)(P^2\E_f[v_f\delta_i^2])}\\
+ &\le C_1\sqrt{A'D^3W/R}.
+ \end{aligned}
+\end{equation}
+Here the first factor inside each square root is bounded by the
+upper probability estimate in \eqref{eq:gap}, and the second by
+Lemma~\ref{lem:marks}. Squaring and using \eqref{eq:sizes} yields
+\[
+ A'\ \ge\ (c_\eps/C_1)^2\frac R{D^3W}
+     =(c_\eps/C_1)^2\frac{2^L}{16W}M_0
+     \ \ge\ (c_\eps/C_1)^2 M_0/16 .
+\]
+This computation explains the choice of the two endpoints. The late
+cap contributes three powers of $D$ in the marked estimate, and the
+remaining factor is the early page scale.
+
+Since $M_0\ge2^{p_0}$, we can absorb the one in \eqref{eq:Aearly}
+at all stages for large $w$. Fix $0<\kappa\le1$ such that
+$\E_{\refp}(N_1+N_2)\ge\kappa M_0$. The expectation concerns the
+reference user blocks on the high alternative, before any file arrives.
+Choose a positive multiple $H$ of five with $2^{-H}<\kappa/16$.
+This choice is independent of $w$ and $m$.
+
+\begin{lemma}\label{lem:new}
+At any listed stage $j$ with $h_j\ge H$, let $E_j$ be the event on
+its high alternative that at least one measured exit has at least
+$\xi M_0$ nonzero pages granted at or after $s_j$. With
+$\xi=\rho=\kappa/8$,
+\begin{equation}\label{eq:event}
+ \Pr_{\refp,\omega}(E_j\mid\text{earlier facts})\ge\rho,
+ \qquad \xi M_0>2^{a_j}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+At most $2^{a_j}$ pages were held before $s_j$, including the initial
+page. Let $N_i^+$ count the nonzero pages at exit $i$ after excluding
+these pages. A page may count at both exits. Thus
+\[
+ \E_{\refp}(N_1^++N_2^+)
+ \ge \kappa M_0-2\cdot2^{a_j}\ge\kappa M_0/2.
+\]
+The sum is at most $2M_0$ always and below $2\xi M_0=\kappa M_0/4$
+off $E_j$. Comparing the mean with $\kappa M_0/4+2M_0\Pr(E_j)$
+gives the claimed probability. Also
+$2^{a_j}=2^{-h_j}M_0<\xi M_0$. Each page counted by $N_i^+$ was zero at
+allocation and must have been written by that exit.
+\end{proof}
+
+The probability in \eqref{eq:event} fixes only the earlier facts and
+averages over the current slots and the entire tape, including the
+words that determined the entry state. The conclusion concerns the
+number of written pages. They could all arrive at one fact.
+
+\newpage
+\section{Charging refusals to one designated entry}\label{sec:coupling}
+
+Run the program on the measured stream through $v_{J-1}$.
+For fixed facts and a fixed tape, compare the low run with the run
+on the high alternative at a selected stage $j<k$ with $h_j\ge H$.
+The public list is identical in both runs. Before $s_j$ the quotas
+agree. From $s_j$ through $v_j$ every grant available on low is
+available on high at the same time and address.
+
+Suppose $E_j$ occurs on high. At one of the two exits, the number
+of newly written pages still nonzero on high exceeds the entire
+low page cap. If all replies up to that exit agreed, the two runs
+would have identical states by induction on their operations.
+The next instruction, random word consumed and request would be the
+same until a reply differed. Hence there is a first different reply
+in $[s_j,v_j]$. By the quota order it is a refusal on low and a grant
+on high. This argument still applies if several requests were made
+during that fact. All the preceding replies at the same fact also
+agree.
+
+Since $k\le J-1$, the selected windows all end strictly before the
+final fact. They are disjoint by \eqref{eq:exits}. We may therefore
+charge these refusals on a single low run, pointwise in the fixed
+facts and tape,
+\begin{equation}\label{eq:coupling}
+ Q_{\flip}^{\lo}\ge
+ \sum_{\substack{0\le j<k\\ h_j\ge H}}\one_{E_j}.
+\end{equation}
+The indicators on the right belong to different high alternatives.
+There is no requirement that those runs agree after their respective
+first differences or that the low run make the same writes.
+
+The heights are nonincreasing. By \eqref{eq:height}, the number of
+summands is
+\[
+ n_*=\min\left\{k,\fl{\frac{J}{2^{H/5-1}}}\right\}.
+\]
+Put $T=2^{H/5-1}$. For sufficiently large widths,
+$J=\fl{w/10240}\ge \max\{2T,w/20480\}$. Both $J-1$ and
+$\fl{J/T}$ are at least $J/(2T)$. Therefore
+\[
+ n_*\ge \min\{m-1,J/(2T)\}\ge \frac{\min\{m-1,w\}}{40960T}.
+\]
+Apply \eqref{eq:event} to each term in \eqref{eq:coupling} and
+average over the earlier facts. Linearity gives
+\[
+ \E_{\refp}\!\left[\E_\omega Q_{\flip}^{\lo}\right]\ge \rho n_* .
+\]
+No independence between the events is needed. At least one fixed user
+stream in this finite reference distribution has tape expectation at
+least $\rho n_*$ on the designated entry. Choose that stream before
+the tape. This proves \eqref{eq:lower} with $c=\rho/(40960T)$, including
+the trivial case $m=1$.
+
+For $m\ge2$ the join stays empty through the last measured fact, yet
+the obligation to serve later files has already forced the program
+to request pages on which the supplies disagree.\hfill$\square$
+
+\input{extension}
+\end{document}

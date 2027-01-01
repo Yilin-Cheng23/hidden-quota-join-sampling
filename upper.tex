@@ -1,0 +1,1894 @@
+\documentclass[letterpaper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.08in,top=1in,bottom=1.03in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+\ifdefined\pdftrailerid
+  \pdftrailerid{}
+  \pdfinfoomitdate=1
+  \pdfsuppressptexinfo=15
+\fi
+\hypersetup{pdftitle={Supplement U. Sampling two distinct answers with sequential page grants},pdfauthor={}}
+\renewcommand{\thesection}{U\arabic{section}}
+\renewcommand{\theequation}{U.\arabic{equation}}
+\newtheorem*{result}{Theorem U}
+\newtheorem{lemma}{Lemma}
+\renewcommand{\thelemma}{U.\arabic{lemma}}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\E}{\mathbb E}
+\newcommand{\e}{\mathrm e}
+\newcommand{\all}{\mathrm{all}}
+\newcommand{\flip}{\mathrm{flip}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\cross}{\mathsf r}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\calG}{\mathcal G}
+\newcommand{\deltadir}{\epsilon_{\mathrm d}}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+\begin{document}
+\begin{center}
+{\large Supplement U\par}
+\medskip
+{\LARGE\bfseries Sampling two distinct answers\\
+with sequential page grants\par}
+\end{center}
+
+A sampler can use a page as soon as it arrives.  When should it start a larger
+sampling table?  A grant for page three still leaves the sampler one page short
+of doubling a two-page table.  We store the arriving fact on page three and
+wait to change the table size.  The proof follows this choice through the
+retention of earlier facts, the comparison of competing witnesses, and the
+probability of the entire displayed pair.
+
+\paragraph{Input and output.}
+All logarithms are binary unless marked $\ln$.  Fix the word width $w$ and put
+\[
+ U=2^w,\qquad W=w+8,\qquad L=\ceil{\log W},\qquad
+ t_x=2^{\max(0,x-1)}\quad(0\le x\le w).
+\]
+Starting with six empty lists, insert at most $U$ distinct facts $X(x,i)$
+and $Z(z,i)$ for users and files, respectively, with $i\in\{1,2,3\}$.
+A $w$-bit name can occur in several lists.  At a fixed prefix of length $t$, write
+\[
+ A_t=\bigcup_{i=1}^3 X_i\times Z_i,\qquad n=|A_t|,\qquad l=\min(n,2).
+\]
+A label $i$ with $(x,z)\in X_i\times Z_i$ is a \emph{witness} for that cell.
+The stream may stop without warning.  After each insertion the sampler must
+display an explicit $l$-subset of $A_t$ on every tape.  The error requirement
+at each such prefix is
+\begin{equation}\label{eq:law}
+ \left|\binom nl\,\Pr_\omega\{\mathrm{display}=F\}-1\right|\le\eps
+ \quad(F\subseteq A_t,\ |F|=l).
+\end{equation}
+The input and supply are fixed jointly before the private random words
+$\omega$ are drawn.  Probability in \eqref{eq:law} averages all those words
+from startup.  The prefix is fixed independently of the displays.  No law
+conditional on earlier displays is required.
+
+\paragraph{Supply and space.}
+A fixed nondecreasing ceiling $K(t)\ge W$ is defined for $1\le t\le U$.
+The sampler starts with one page.  Pages are consecutive, initially zero,
+and never withdrawn.  At fact time $t$ a request for the next numbered page
+succeeds precisely when that number is at most
+\[
+ q(t)=\min\{2^{\fl{w/2}},\fl{K(t)/W}\}.
+\]
+Success has one prescribed address.  Refusal leaves storage unchanged.
+This is the only supply signal.  In particular the sampler cannot read $K$,
+observe an uncharged clock or replay inputs or outputs.  Let $Q_{\all}$ count
+distinct fact times with a refusal.  $Q_{\flip}$ counts those strictly before
+the last fact at which some allowed alternative supply would grant a refused
+request, with the same facts, tape and interaction up to that request. We allow all
+admissible supplies here. Restricting alternatives to a given list
+can only decrease $Q_{\flip}$ on a fixed run.
+
+Each page holds a sufficiently large fixed number of words.  Apart from
+the page count, finite control and a fixed number of registers, all retained
+data are in these pages.  We charge addresses, every granted page including
+unused space, controls, seeds, all copies, metadata, temporary work and the
+old and new displays.  The space bound allows a constant factor on $K(t)$
+throughout the update on every tape.  Our uniform RAM uses word copies,
+shifts, Boolean operations, comparison, branching, addition, subtraction and
+fresh uniform words.  We charge page operations too.
+
+\paragraph{Supply hypothesis.}
+For integer indices from zero to $w$ set
+\[
+ b_x=\min\{\fl{x/2},\fl{\log(K(t_x)/W)}\},\qquad
+ Z(x)=x-2\log\frac{W}{W-x}.
+\]
+Here $Z(x)$ with one argument is a numerical function.  We assume
+\begin{equation*}\tag{A}\label{eq:supply}
+ Z(x)\le 6b_x+2b_{x-b_x}+2L+\Delta\qquad(0\le x\le w).
+\end{equation*}
+
+\begin{result}
+For $\Delta=32$, one uniform program works for all sufficiently large $w$,
+every supply satisfying \eqref{eq:supply}, and every stream above.  It
+satisfies \eqref{eq:law} with $\eps=3/4$.  On every tape it uses $O(K(t))$
+bits through time $t$, does $\poly(w)$ word work per insertion including the
+display, attempts at most one append per insertion, and has
+\[
+ Q_{\flip}\le Q_{\all}\le \fl{w/2}-1 .
+\]
+The construction also works for any fixed common upper bound on $\Delta$,
+with constants chosen for that bound before $w$ grows.
+\end{result}
+
+Section~\ref{sec:clock} derives the levels that the program can actually use.
+Section~\ref{sec:routes} assigns a price to each way a pair can be recovered
+and bounds the sum of these prices.  Section~\ref{sec:physical} implements
+the reads and accounts for the probability left over when none succeeds.
+The construction uses no necessity assertion about \eqref{eq:supply}.
+
+\section{When a larger table becomes available}\label{sec:clock}
+
+\subsection{Two indices move when the level changes}\label{sec:two}
+The indices $x$ and $x-b_x$ in \eqref{eq:supply} refer to different parts
+of the history.  A jump in $b_x$ can move the second index far to the left.
+First consider the ideal levels
+\begin{equation}\label{eq:ideal}
+ c_x=\min_{\substack{0\le s\le x\\s\ {\rm even}}}
+            \bigl(b_s+\fl{(x-s)/2}\bigr).
+\end{equation}
+At an even index the recurrence takes the smaller of the previous level
+plus one and the new $b_x$.  At an odd index it holds the level fixed.
+Thus $c$ is nondecreasing, $c_0=c_1=0$, and $c_x\le b_x$.
+
+\begin{lemma}\label{lem:min}
+The sequence $c$ satisfies \eqref{eq:supply} with defect $\Delta+1$.
+\end{lemma}
+\begin{proof}
+On $[0,w]$ we have $0<Z'(x)=1-2/((W-x)\ln 2)\le1$.
+For $0\le s,t\le w$ we claim
+\begin{equation}\label{eq:both}
+ Z(\min(s,t+b_s))\le 6b_s+2b_t+2L+\Delta .
+\end{equation}
+If $s-b_s\le t$, apply \eqref{eq:supply} at $s$ and use monotonicity of
+$b$.  Otherwise the integer sequence $x-b_x$ starts at zero and rises by
+at most one per step.  Some $y\le s$ satisfies $y-b_y=t$.  Moving from $y$
+to $t+b_s$ increases $Z$ by at most $b_s-b_y$, covered by the increase
+$6(b_s-b_y)$ on the right of \eqref{eq:supply}.
+
+Set $i=x-c_x$.  Choose minimizers $s,t$ in \eqref{eq:ideal} for $x,i$,
+respectively.  With $\mu=c_x-b_s$ and $\xi=c_i-b_t$,
+\[
+\begin{aligned}
+ x-\min(s,t+b_s)
+  &=\max(x-s,i-t+\mu)\\
+  &\le\max(2\mu,\mu+2\xi)+1\le6\mu+2\xi+1 .
+\end{aligned}
+\]
+Adding this bound to \eqref{eq:both} proves the claim.  The $\mu$ in the
+second argument of the maximum accounts for moving the earlier index.
+\end{proof}
+
+\subsection{Obtaining the levels one page at a time}\label{sec:acquire}
+Let $J=\fl{w/2}$ and $\tau_j=t_{2j}=2^{2j-1}$ for $1\le j\le J$.
+Start with $u_0=u_1=u_2=0$, and always put $u_{2j+1}=u_{2j}$ when in
+range.  At $\tau_j$, before processing the fact, commit the level $u_{2j}$.
+For $1\le j<J$ use the following loop on $[\tau_j,\tau_{j+1})$.
+\begin{enumerate}
+\item Set the target page count to $2^{u_{2j}+1}$.  At each insertion
+while still seeking pages, request the next page with the current fact.
+On a grant store that fact and a presence bit on the new page.  Retain
+every partial grant.
+\item Stop requesting for this epoch at the first refusal or when the
+target is reached.  Continue all sampling updates on every insertion.
+\item At $\tau_{j+1}$ raise the committed level by one exactly if the
+target was reached.  No copying of earlier records is required.
+\end{enumerate}
+There is no request before $\tau_1$ or from $\tau_J$ onward, and no action
+at an unannounced stop.  The archived facts enter the independent backup
+in Section~\ref{sec:reserve}.  Decisions to request and commit depend only
+on the fact count and past grants.
+
+\begin{lemma}\label{lem:clock}
+The committed sequence is nondecreasing, $c_x-1\le u_x\le c_x$, and
+\begin{equation}\label{eq:actual}
+ Z(x)\le6u_x+2u_{x-u_x}+2L+\Delta+9 .
+\end{equation}
+At time $t$ at least $2^{u_{\sigma(t)}}$ pages are committed, where
+$\sigma(t)=\min(w,1+\fl{\log t})$.  At most twice that many are held.
+\end{lemma}
+\begin{proof}
+Let $p_j$ count the pages at $\tau_j$ before a new request.  We prove by induction
+\[
+ 2^{u_{2j}}\le p_j<2^{u_{2j}+1},\qquad u_{2j}\le j-1 .
+\]
+A completed doubling gives exactly the next lower endpoint.  Incomplete
+doubling keeps the count in the old interval.  The gap to the target is
+at most $2^{j-1}$, while $\tau_{j+1}-\tau_j=3\cdot2^{2j-1}$.  If
+$b_{2j}\ge u_{2j}+1$, all required grants fit throughout the epoch since
+$u_{2j}+1\le j\le J$.  Otherwise later increases might still allow them.
+Conversely a completed doubling fits at the next boundary by monotonicity.
+Consequently
+\[
+ \min(u_{2j}+1,b_{2j})\le u_{2j+2}
+              \le\min(u_{2j}+1,b_{2j+2}).
+\]
+Using the recurrence for $c$ gives $c_{2j-2}\le u_{2j}\le c_{2j}$ by
+induction.  This proves the one-level bound also at odd indices.  Since
+$u_{x-u_x}\ge u_{x-c_x}\ge c_{x-c_x}-1$, Lemma~\ref{lem:min} loses at
+most $6+2$ more in the defect.  The page interval also proves the assertions
+throughout each epoch, including equality at a completed target.
+\end{proof}
+
+There are only $J-1$ epochs with requests.  Stopping on the first refusal
+proves the claimed pathwise count.  We use defect $41$ below for
+$\Delta=32$.  The effective space scale is
+\begin{equation}\label{eq:eff}
+ K'(t)=W2^{u_{\sigma(t)}}\le K(t).
+\end{equation}
+The common initial indices $0,1$ both have level zero.  At $t_x$ with
+$x\ge1$ the index $\sigma(t_x)$ is $x$.  Thus the clipped exponents for
+$K'$ are precisely $u$.
+
+\subsection{Two clocks and open fragments}\label{sec:open}
+Fix
+\[
+ B=2^{24},\qquad D_s=512B,\qquad \nu=1/(64B),\qquad \beta=1/4096 .
+\]
+Maintain a large store on the full stream and a small store on the merged
+substream of the first $2^{D_s L}$ facts in each of the six physical lists.
+Preserve insertion order in that substream.  Each clock uses its own count
+$m$ and raw index $\ceil{\log m}$, zero at $m=1$.  The last possible raw
+index is $w$ on the full stream and $D_sL+3$ on the small stream, at most
+$w$ for sufficiently large widths.  The latter clock never leads the former.
+For example, at $\tau_j$ the global raw index is still $2j-1$ although
+$u_{2j}$ has just been committed.  Record the increases as one bit per even
+index and recover past levels by summing bits.  The history and both counters cost $O(w)$ bits even with two words for
+a count reaching $U$.
+
+Temporarily complete the actual $u$ through $w$ by continuing the page policy
+on the fixed supply.  On either clock a \emph{fragment} is a maximal run of
+raw indices of equal $u$, truncated to the clock range.  On the full clock
+first group indices through $p'=1024L$ into one initial fragment with a
+constant number of retained keys per list, as detailed in
+Section~\ref{sec:large}.  Split a run at this fixed boundary if necessary.
+An ordinary fragment ending at $i$ has scale
+\[
+ S_i=2^{L+u_i}.
+\]
+The scale is available at its very first insertion since the level is then
+already known.  Keep a structure for this fragment and one for the suffix
+starting with its first fact.  A \emph{home} is the end index of the
+fragment containing a specified positive fact.  Suffix $x$ contains every
+fragment with end at least $x$, including the whole run containing $x$.
+An unopened suffix is empty.  The full clock needs these suffix structures
+only after the initial fragment.
+
+A retained positive record carries bits for strictly later occurrences of
+the same name in other lists on that axis.  Before truncating any list,
+update the bits on every retained earlier occurrence, including within the
+current fragment.  Give the new record zero bits.  Keep all lists up to date
+even when their rectangle is empty.  At a read the algorithm may permute
+labels while leaving all facts and bits in their original physical lists.
+
+\begin{lemma}\label{lem:open}
+At a fixed prefix the reads below have the same law using just observed
+levels as with the completed sequence $u$.
+\end{lemma}
+\begin{proof}
+Open each run on its first fact, close it at a level change and use the
+latest raw index $p$ of its clock as its provisional end.  The initial
+fragment has a fixed boundary.  Couple updates using identical words.
+Starts, capacities, suffix membership from each start, counts, bits and
+retained keys agree.  No update uses a future end.  It remains to check
+which reads could distinguish ends.
+
+The only time comparisons that select a priced route are those of
+Sections~\ref{sec:geometry}--\ref{sec:actions}.  They use three active
+rectangles, all their facts complete on the chosen clock.  Their public
+cutoff $j$ is at most the smaller of two list length exponents, hence
+$j\le p$.  All suffix thresholds used there are at most $j$, and all
+separately priced homes satisfy $e<j$.  Both ends of an open run are at
+least $p$.  Any comparison involving an early home, including equality
+of early homes, therefore agrees.  No decision needs to order two late
+homes.  The large initial boundary precedes every large suffix used here.
+Whole-list reads use the present records.  Splits used to bound their
+error can use the current count as an upper bound for a partial fragment.
+
+Use the same predetermined capacities, empty slots, order of guesses and
+random choices in both runs.  Reads leave the stores unchanged.  This
+coupling includes all failed attempts and the backup.  It concerns precisely
+the actual sequence $u$.  Substituting $c$ can change which tests fire,
+as shown in Section~\ref{sec:switch}.
+\end{proof}
+
+
+\section{Counting and pricing witness assignments}\label{sec:routes}
+
+\subsection{Pricing a way to return a pair}\label{sec:basic}
+Use exact list lengths.  A rectangle is active when both lists are
+nonempty.  Keep the first four names of each list.  If any active
+rectangle has area at least two, then $n\ge2$.  Otherwise enumerate the
+active singleton cells and remove duplicates.  This detects $n<2$ and
+displays the entire answer in that case, including the empty answer.
+For the rest of the proof fix $n\ge2$ and an ordered pair
+$f=((x_1,z_1),(x_2,z_2))$ of distinct cells.  Put
+\[
+ M=\sum_i|X_i||Z_i|,\qquad N=n(n-1),\qquad z=N/M^2.
+\]
+Means over the $N$ ordered pairs are denoted by bars.  The program can
+compute $M$.  It needs neither $n$ nor the means.
+
+For active $i$ let $a_i=\ceil{\log |X_i|}$ and $d_i=\ceil{\log |Z_i|}$.
+We use $d_i$ for the file length exponent to keep $c_x$ reserved for the
+ideal level.  Put
+\[
+ v=\max_i(a_i+d_i),\qquad
+ g=\max\left(0,\min_{i\ne j}
+     \{\max(a_i,a_j)+\max(d_i,d_j)-v\}\right),
+\]
+with $g=0$ for a single active label.  Then
+$2^v/4\le n\le M\le3\cdot 2^v$, $n\ge M/3$ and $0\le g\le v$,
+$g\le w$.  For example, each cross sum is at most $2v$ and at most $v+w$.
+In particular $N/M^2\ge 1/36$ since $n-1\ge n/2$.
+
+An \emph{assignment} chooses a true witness for each cell.  A \emph{route}
+specifies an assignment to try, a case of the rules below, and any guesses
+about homes, comparisons or list lengths needed to price that case.
+It does not specify the names.  Given the current lengths and observed
+levels, enumerate the routes before consulting any random outcome.
+Unrealized guesses retain their space in the probability calculation.
+
+There are four coordinates, one per position and axis.  Even equal names
+in different positions get independent random orders.  Within one coordinate
+all lists and fragments tested together share the order.  A price $P$ is
+a logarithmic cost.  Take the maximum requirement on that coordinate and
+set the inverse to $D=2^{\ceil{\max(0,P)}}$.  A name passes the original
+\emph{gate} if its order word lies in the first $1/D$ fraction of the
+domain.  Cap full-list thresholds at $w$ since no list exceeds $U$.
+A one-item reservoir alone gates on selection with $D$ its list size
+(finite ranks in Section~\ref{sec:round}). An absent reservoir target pays
+zero. Otherwise the four inverses multiply to $Q$ and the original
+gates pass with probability $1/Q$. A passer may still be discarded.
+
+For each coordinate provide a prescribed number of candidate slots, with
+blank slots as needed.  One combination of slots can propose one pair.
+Section~\ref{sec:tickets} gives the draw from these slots.  In bounding
+the total capacity we count the product of the slot counts along with
+$Q$, a bounded weight and the route coefficient.  A fixed number of slots
+per coordinate costs a constant factor.
+
+\paragraph{The three cases.}
+Choose a sufficiently large fixed integer $g_0$, as specified in
+Section~\ref{sec:errors}.  Use
+\[
+\begin{array}{ll}
+ \text{direct reads} & g\le g_0\quad\text{or}\quad g\le BL,\ v>D_sL,\\
+ \text{small store} & g_0<g\le BL,\ v\le D_sL,\\
+ \text{large store} & g>BL .
+\end{array}
+\]
+In the small case the active lists are complete on the small clock because
+each length is at most $2^v$.  We call the last two cases separated and
+write $\eta=2^{-g}$.  The program maintains the necessary stores from
+startup, whatever the case of the current read.
+
+\subsection{A correction that uses one comparison}\label{sec:correction}
+Choose a pair of active labels attaining the minimum in the cross sum.
+Orient it as child and parent, breaking ties deterministically.  The
+orientation will be specified for the second direct case in
+Section~\ref{sec:directgeom}.  In an assignment inspect just the first
+position assigned the child.  Veto the assignment if the parent also
+witnesses that cell.  If no child occurs, keep the assignment.  Let $a_f$
+be the number kept, taking $a_f=1$ with one active label.
+
+\begin{lemma}\label{lem:correction}
+We have $1\le a_f\le5$.  If both cells have a single witness then $a_f=1$.
+With full prices the comparison costs at most $v+g$ at its position.
+\end{lemma}
+\begin{proof}
+An assignment using as few children as possible survives, since otherwise
+substitution of the parent would reduce their number.  With one position
+left and an unused test, at most two labels survive.  Indeed either a
+label is missing or the child is vetoed.  At the first position, if
+the child is absent or vetoed, at most two choices continue with the test
+unused, contributing at most four.  If the child is present without its
+parent it can continue with all three choices, and at most one other
+first label continues with the test unused.  This gives $3+2$.  A unique
+witness never has a competing parent.  Paying both cross maxima buys the
+comparison at the stated price.
+\end{proof}
+
+\subsection{The direct cases}\label{sec:directgeom}
+For each coordinate call the active list containing its name with the
+smallest length exponent its supplier, breaking ties by fixed label order.
+Guess the four suppliers.  A guess must exhibit each positive and exclude
+every shorter or earlier tied list.  At a position write $b_X,b_Z$ for
+the guessed supplier exponents.  Only labels with
+$a_i\ge b_X,\ d_i\ge b_Z$ are compatible.  Discard guesses for which an
+assigned label is incompatible.  Any true assignment has $b_X+b_Z\le v$.
+
+Call the pair ordinary if $b_X+b_Z\ge v-h_0$ at both positions with
+$h_0=14$.  The fraction $\pi$ of ordinary pairs satisfies
+\begin{equation}\label{eq:ordinary}
+ \pi\ge1-72\,2^{-h_0}.
+\end{equation}
+Indeed for each of at most nine choices of suppliers at a position,
+a violating product has fewer than $2^{v-h_0}$ cells.  Each position in
+a uniform distinct pair is uniform on $n\ge2^v/4$ cells.  Summing over the
+two positions proves \eqref{eq:ordinary}.
+
+At an ordinary position all compatible labels have lengths bounded in
+exponent by $v-b_Z,v-b_X$ respectively.  These thresholds also cover
+verification of the suppliers.  They sum to at most $v+h_0$.  Test
+the compatible witnesses and keep the first true one at each position.
+One channel does this on ordinary pairs and applies
+Lemma~\ref{lem:correction} on all other pairs.  The other channel pays
+only ordinary pairs by the same first-witness rule.  Thus their ideal
+counts are $1,a_f$ on the two classes for the first channel, and $1,0$
+for the second.
+
+For $g\le g_0$ the comparison costs a fixed factor at most $2^{g_0}$
+above the base inverse $2^v$.  For $g_0<g\le BL$ and $v>D_sL$, name the
+larger cross exponent $X$ and the other $Y$, interchanging axes if needed.
+Then $X+Y=v+g$, $X>D_sL/2$, and $g<X/256$.  The label with smaller length
+on the $X$ axis is the child.  Its exponent is at most $v-Y=X-g$
+because it supplies the other maximum.  Use prices $X-g,Y$ for this
+comparison.  They cover the assigned label, its possible suppliers and
+their verification.  Only the long parent needs the reduced-price
+whole-list read proved in Section~\ref{sec:large}.  The test costs $v$.
+Untested positions use their assigned lengths.  This bounds the capacity
+of each direct channel by a fixed multiple of $2^{2v}=O(M^2)$.
+
+\subsection{The public comparison in the separated cases}\label{sec:geometry}
+We next construct the main count $q_f$ in the separated cases.  With
+only two active labels, use all true assignments at full price.  There
+are at most four.  With three active labels, sort them by increasing
+$a_i$.  Since $g>0$, a rectangle cannot dominate another in both exponents.
+Thus $a_1<a_2<a_3$ and $d_1>d_2>d_3$.  Set
+\[
+ G_1=a_2+d_1-v,\qquad G_2=a_3+d_2-v,\qquad m_*=\min(a_3,d_1).
+\]
+The nonadjacent cross sum is largest, so $\min(G_1,G_2)=g$.  For $t=1,2$,
+\begin{equation}\label{eq:gaps}
+ G_t\le\min(a_{t+1}-a_t,d_t-d_{t+1}),\qquad
+ G_1+G_2\le a_3+d_1-v\le m_*.
+\end{equation}
+The two difference bounds follow by subtracting the two individual
+grid sums from the cross sum.  The sum bound uses $a_2+d_2\le v$.
+
+The only pairs needing special comparisons have both cells in the box
+$X_1\times Z_3$.  Outside the box keep all assignments and verify the
+exclusion.  Inside, call labels 1 and 3 outer and label 2 middle.  The
+long axis of 3 is $X$, and that of 1 is $Z$.  Each outer has the middle
+label as parent.  To describe a test at outer 1, interchange axes and
+reverse labels locally, so the tested outer is always 3 with long axis
+$X$.  These operations only rename the dimensions in the formulas.
+
+For integer $x$ define the bonus $\delta_x$ and the threshold function $F$ by
+\[
+ \delta_x=\begin{cases}
+  0 &\text{small},\\
+  L-\ceil{\log(W-x)} &\text{large},
+ \end{cases}
+ \qquad F(x)=x/2-\delta_x .
+\]
+For read prices use $B_x=\min(u_x,\fl{g/2})$ and put $I(x)=x-B_x$.
+The physical scale $S_x$ always uses $u_x$.
+Take the public edge attaining
+\[
+ c_*=\min(G_1-\delta_{d_1},\,G_2-\delta_{a_3}),
+\]
+with ties to edge 1.  Let $j$ be the first nonnegative integer with
+$F(j)\ge c_*$ and put $i=I(j)$.  By \eqref{eq:gaps} the sum of the two
+adjusted gaps is at most $m_*-2\delta_{m_*}$, so $j\le m_*$.  We have
+$c_*\le g$, $F(j)\le c_*+1/2$ by the bound on upward steps, and
+\begin{equation}\label{eq:middle}
+ j/2\le c_*+\delta_j+1/2\le a_2+1/2
+\end{equation}
+in either local orientation.  Indeed the opposite edge has
+$G_1\ge c_*+\delta_{d_1}$ and $a_2\ge G_1$.  The small case has $j=2g$.
+In the large case $2(g-L)\le j\le 2(g+L)+1$, so with
+$e_0=\fl{g/4}$ we have $i>e_0>p'$.  In particular $j=O(g)$ on both clocks.
+
+\begin{lemma}\label{lem:crossing}
+For $0\le x\le j$,
+\begin{equation}\label{eq:discount}
+ 3B_x+B_{I(x)}+L\ge F(x)-O(1).
+\end{equation}
+For $e<j$ let $\cross(e)$ be the first raw integer through $j$ satisfying
+$I(\cross(e))>e$, if such an integer exists.  Writing $r=\cross(e)$,
+\begin{equation}\label{eq:crossing}
+ I(r-1)=e,\qquad B_{r-1}=B_r,\qquad r-1=e+B_r.
+\end{equation}
+Defined crossings increase strictly with $e$.
+\end{lemma}
+\begin{proof}
+If $B_x=u_x$, the earlier level is also unclipped.  Divide
+\eqref{eq:actual} by two.  In the large case $\delta_x$ differs from
+$\log(W/(W-x))$ by at most one.  In the small case $x=O(L)$, so this
+logarithm is bounded.  If clipped, $3\fl{g/2}\ge g-O(1)$ suffices because
+$F(x)<c_*$ before $j$ and $F(j)\le g+1/2$.
+The sequence $I$ starts at zero and rises by at most one per step.
+The first crossing goes from $e$ to $e+1$, forcing equal consecutive
+discounts and \eqref{eq:crossing}.  The same unit bound orders the first
+crossings.  A forward scan finds all required indices.
+\end{proof}
+
+\paragraph{Prices on a suffix.}
+For an assigned positive of list exponent $a$ in suffix $s$, charge
+$a-B_s$ for a middle list, $a-B_s-\delta_a$ for an outer long list, and
+the full exponent for an outer short list.  A check for absence of a
+longer parent of exponent $a$ on that suffix costs $a-B_s-L$.  The latter
+check may only weight a veto.  Positive evidence must come from actual
+records.  Use the maximum with zero on each coordinate and take the
+maximum of all simultaneous requirements there.
+
+\subsection{The cases for a true assignment}\label{sec:actions}
+For an axis at a position its \emph{age} is the earliest fragment end of
+any occurrence of its target name on that axis.  Its assigned fact may
+have a later home.  An assignment monitors the long axis of each of its
+outer labels, at most one per position.  An early age is strictly below
+$j$.  An assigned outer short fact never needs a home restriction.
+The following priority order specifies one ideal decision for each true
+assignment inside the box.  If no outer is assigned, keep it.
+
+\paragraph{First priority, a preceding record.}
+Look for a nonlong record on a monitored axis with home below $j$ and
+a bit for a strictly later occurrence in its long list.  If any such
+record exists, use the first qualifying position.  This is one Boolean
+test over the qualifying records.  Its bit proves the assigned long
+positive.  Check the parent on \emph{both} axes over all times, vetoing
+exactly if both are present.  Use full assigned prices at the other
+position and verify that no higher priority applies there.
+
+In the local orientation use $a_2+\nu g$ on $X$ in the small case and
+$a_2$ in the large case.  These prices cover the nonlong records and
+the $X$ parent.  For $Z$ in the small case take
+$\max(d_3,d_2-L)$, with an absence check from the beginning of the
+small stream.  The saving from $d_2$ is at least $\min(g,L)\ge\nu g$.
+In the large case pay $d_2$ and look up the parent directly.  In both
+cases the assigned $Z$ fact must be exhibited.  The two prices sum to
+at most $a_2+d_2\le v$ before rounding.
+
+\paragraph{Second priority, an early record in the initial range.}
+In the large case, if the first priority is absent and some monitored
+long fact has home at most $e_0$, take the first such position.  Verify
+that home, all higher priorities and the parent over all time.  Use
+$a_2,d_2$ with full prices elsewhere.  The queried early long list has
+at most $2^{e_0}$ entries through the cutoff and $a_2\ge g$.
+
+\paragraph{Otherwise, an early long home.}
+If a monitored long home is below $j$, take the smallest such $e$,
+breaking ties by position.  In the absence of the preceding priorities
+this is the age on its axis.  A nonlong occurrence before the long fact
+would carry its later bit, even within the same fragment.  Require the
+actual long positive at $e$ and exclude such bits on nonlong records
+through $e$.  Given the long home, no qualifying prior record can be in
+a later fragment.  The long record's later bit for label 2 now answers
+parent membership on $X$ over all times.  Charge
+\begin{equation}\label{eq:Xe}
+ X_e=\begin{cases}
+ \max\{0,e-B_e,\ a_1+\nu g,\ \min(e,a_2)+\nu g\}
+      &\text{small},\\
+ \max\{0,e-B_e-\delta_e,\ a_1+\beta g,\ \min(e,a_2)\}
+      &\text{large}.
+ \end{cases}
+\end{equation}
+The last two requirements pay for nomination from $X_1$ and searching
+the preceding nonlong records.  If the $X$ parent is found, test the
+$Z$ parent by absence on the suffix specified next.  Otherwise keep the
+assignment.  In either case verify the eligibility conditions and the
+assigned $Z$ fact.  The $Z$ gate always covers $d_3$.
+
+\begin{enumerate}
+\item \emph{One outer.}  Put $h=I(e)$ in the small case and
+$h=\max(e_0+1,I(e))$ in the large case.  For the two middle facts at the
+other position, require both homes at least $e$ except that one may
+lie in $[h,e)$.  Use their corresponding suffix prices.  If neither
+is earlier than $e$, check the $Z$ parent on suffix $h$.  If one is
+earlier, use suffix $e$ for that check.
+\item \emph{Two outers.}  Require $r=\cross(e)$ to exist and the other
+assigned long fact to have home at least $r$.  Use suffix $r$ for that
+positive and for the $Z$ parent check.  The second long home is strictly
+later than $e$ by \eqref{eq:crossing}.  Verify its home and the absence
+of competing priority bits on its own axis.  The other short assigned
+fact pays its full price.
+\end{enumerate}
+If the stated requirements fail, keep the assignment without testing
+the parent.  A restricted parent check can overlook an earlier witness.
+An ideal veto always certifies a true parent.
+
+\paragraph{Public comparison.}
+The remaining monitored ages are all at least $j$.  Use the public edge
+only when its outer occurs exactly once and the other position is middle.
+Verify the long positive in suffix $j$ and rule out nonlong records
+with home $<j$ whose bit signals a later long fact.  Require both middle homes at least $j$
+except that one may lie in $[i,j)$.  Check the shorter $X$ parent over
+all time at the long positive's price.  If it is found, test the $Z$
+parent in suffix $i$ when both middle homes are at least $j$, and in
+suffix $j$ otherwise.  Use the corresponding suffix prices.  The short
+outer positive on this $Z$ coordinate still costs $d_3$ and can share
+the gate extended to $i$.  Thus at most one coordinate loses the
+discount $B_j-B_i$.  Ineligible assignments are kept without this test.
+
+\paragraph{How to guess these cases.}
+Make one route per immediate priority and position.  For early tests
+guess $e<j$, the position and, when relevant, which middle fact is in
+the half-open exception interval or that neither is.  The two-outer
+route computes $r$ from $e$.  The public routes have the same three
+exception choices as the one-outer routes.  Require the exact guessed
+case, including priority and ties.  A positive in a specified home or
+suffix must be found there.  The Boolean complement of all eligible
+test cases for one assignment is a single full-price keep route.  On
+it recover all assigned positives, their needed homes and preceding
+bits and check that complement explicitly.  Combine alternatives by
+Boolean disjunction, so one assignment pays at most once under exact
+reads.  A failed recovery on a priced route cannot initiate another
+route.  Sections~\ref{sec:nom} and~\ref{sec:errors} bound errors in these
+checks, including an erroneous complementary payment.
+
+
+\subsection{Why two deletions suffice and always occur at full multiplicity}\label{sec:delete}
+\begin{lemma}\label{lem:seven}
+The main count in the separated cases satisfies $1\le q_f\le7$ and
+equals one if both cells have a single witness.
+\end{lemma}
+\begin{proof}
+Every ideal veto replaces an outer by a true middle witness at that
+position.  An assignment using as many middle labels as possible survives.
+If any witness is missing at either cell, there are at most $2\cdot3$
+assignments to begin with.  This covers pairs outside the box as well.
+It remains to delete at least two of the nine assignments when both
+cells have all three labels.
+
+Each of the four axes, counted with its position, can be made the
+long axis of its corresponding outer.  Order their ages, with arbitrary
+fixed tie breaking, and write $s\le t$ for the first two.  All immediate
+comparisons that are selected succeed, since both parent facts exist.
+If $s<j$, assign its outer with a middle partner.  In the early-home
+case the partner facts and the $Z$ parent all have homes at least $s$,
+so this assignment is also vetoed.  We consider the other deletions.
+
+\begin{enumerate}
+\item In the large case with $s\le e_0$, this outer also works with
+either outer at the other position.  A preceding bit or a long home
+through $e_0$ forces an immediate comparison.  This gives three deletions.
+Henceforth every large age exceeds $e_0$.
+\item Suppose $t<j$ and $s\ge I(t)$.  Use the outer of the second axis
+with a middle partner.  If the test is not immediate, its home is $t$.
+At most one of the other axes has age below $t$, and that age is at
+least $h$.  If one middle fact needs the extension to $h$, the $Z$
+parent has home at least $t$.  Otherwise that parent can itself use $h$.
+The second deletion is distinct even if the first two axes belong to
+the same position.
+\item Suppose $s<I(\min(t,j))$.  Then $s<j$ and
+$\cross(s)\le\min(t,j)$.  Use the first outer with either outer on the
+other position.  In the absence of an immediate comparison the earliest
+home is $s$.  Every other axis has age at least $\cross(s)$, so both the
+other long fact and the required parent are found.  There are at least
+three deletions including the one-outer assignment.
+\item In the remaining case $t\ge j$ and $s\ge i$.  Use the public
+outer at either position, with the other label middle.  If the monitored
+axis is early, it is the earliest and its one-outer test already works.
+Otherwise at most one other axis can be earlier than $j$, and none
+is earlier than $i$.  An early middle fact leaves the parent available
+in suffix $j$.  If both middle facts are late the parent can use suffix
+$i$, even if the short positive also occurs early on that coordinate.
+Both assignments are vetoed.
+\end{enumerate}
+A pair of single-witness cells has no competing parent and keeps its only assignment.
+\end{proof}
+
+\subsection{Summing all prices including wrong guesses}\label{sec:capacity}
+\begin{lemma}\label{lem:capacity}
+Take a bounded multiplier per slot and the nominations in
+Section~\ref{sec:nom}.  The main routes together have capacity $O(M^2)$.
+The same holds with the correction routes included at coefficient
+$K_c2^{-g}$ for any fixed $K_c$.
+\end{lemma}
+\begin{proof}
+Full-price and immediate tests have a bounded number of choices and
+cost at most $2v+O(1)$ in log price.  The only nonconstant nomination
+padding occurs at a reduced price outside the box.  Its product with the
+inverse is at most twice the full inverse per coordinate, as verified in
+Section~\ref{sec:nom}.  Rounding four log prices up costs at most four
+more bits.  The correction comparison by Lemma~\ref{lem:correction}
+costs at most $2v+g$ before rounding, compensated by its coefficient.
+
+For a public comparison let $G$ be the chosen gap and $o$ its outer
+long exponent.  If the short positive determines the $Z$ price, the
+assigned grids pay for the read.  Otherwise the excess over $2v$ before
+rounding is at most
+\[
+ G-\delta_o-(3B_j+B_i+L)\le c_*-F(j)+O(1)\le O(1).
+\]
+Here the three positives are the long outer and the two middle facts.
+The fourth discounted price is the negative check.  Any negative value
+of an individual log requirement is replaced by zero.  In these
+comparisons the relevant middle exponents and long exponents are at
+least $g$ by \eqref{eq:gaps}, the middle discounts are at most $g/2$,
+and the large outer bonus is at most $L<g/2$.  A negative parent
+requirement below zero is covered by the short positive.
+
+For the many early-home guesses sum the inverses themselves.  When the
+negative determines the $Z$ price, write $E_1,E_2$ for the log excesses
+over $2v$ in the one- and two-outer cases.  They satisfy
+\begin{equation}\label{eq:excess}
+ \begin{aligned}
+ E_1&\le X_e-a_2-2B_e-B_h-L,\\
+ E_2&\le X_e-a_2-2B_r-L-\delta_{\rm other}.
+ \end{aligned}
+\end{equation}
+For the first inequality add $X_e$, the parent exponent $d_2$, and the
+middle area exponent $a_2+d_2$.  The discounts on the two middle
+positives and the negative sum to $2B_e+B_h+L$ in either exception
+case.  Use $a_2+d_2\le v$ twice.  For the second inequality bound the
+other outer area exponent by $v$.  Its long positive and the negative
+both use $r$ and the former also saves the bonus $\delta_{\rm other}$
+at its own long exponent.  These are the two discounts at $r$.
+
+First take $X_e=e-B_e-\delta_e$ in \eqref{eq:Xe}.  In the first line
+$B_h\ge B_{I(e)}$, so \eqref{eq:discount} gives
+\[
+ E_1\le e-F(e)-\delta_e-a_2+O(1)=e/2-a_2+O(1).
+\]
+For the second line apply the same inequality just \emph{before} the
+crossing.  With $y=r-1=e+B_r$, \eqref{eq:crossing} gives
+\[
+ e-2B_r-B_e-L=y-(3B_y+B_{I(y)}+L)\le y-F(y)+O(1).
+\]
+The other long exponent is at least $m_*\ge j\ge y$.  Consequently
+$\delta_{\rm other}\ge\delta_y$ and
+$E_2\le y/2-a_2+O(1)$.  By \eqref{eq:middle} the two bounds are
+$(e-j)/2+O(1)$ and $(y-j)/2+O(1)$.  Distinct $e$ give distinct $y$.
+Each column therefore sums, in inverse units relative to $2^{2v}$,
+to at most a constant times $\sum_{k\ge1}2^{-k/2}=1/(\sqrt 2-1)$.
+
+The other terms in \eqref{eq:Xe} are at most $a_2+\nu g$ on the small
+clock and $a_2$ on the large clock, using $a_2-a_1\ge g$.
+In \eqref{eq:excess} their excesses are at most
+$-L+\nu g\le-63L/64$ and $-L$, respectively.  There are at most $2BL$ small indices and $w$ large ones.  The
+respective sums are bounded by $2BL\,2^{-63L/64}$ and $w2^{-L}$.
+When the assigned short positive determines the $Z$ price, use instead
+$X_e-a_3$.  The first term gives at most $e-j$ since $a_3\ge j$.
+The remaining terms give at most $-(1-\nu)g$ or $-g$, respectively,
+for $O(1+g)$ choices.  Per index and assignment there are two positions and at most three
+exception choices, with orientation fixed by the tested outer.  Summing these bounds and using
+$2^{2v}\le16M^2$ proves the result.
+\end{proof}
+
+\subsection{A pair that changes comparisons after a delayed grant}\label{sec:switch}
+The following input illustrates why the two-outer case and the actual
+levels both matter.  Choose a sufficiently large odd integer $b\ge5$,
+$w=2^{8b}$, $L=8b+1$, $g=12b$ and $m=2^g$.  Give the three user lists
+lengths $(4,4m,4m^2)$ and the file lists the reverse lengths.  Names
+0 and 1 are present on every list, with all remaining names private.
+This is in the small case for large $b$.  Both gaps are $g$, the public
+edge is 1, $j=2g$, and the final raw index is $p=j+4$ since the length
+is $8(1+m+m^2)$.  Let $i=j-b$ and $E=i-s$ for $s\in\{2,4\}$.
+
+Use supply $K(t)=W2^{b_{\sigma(t)}}$ with
+\[
+ b_x=\begin{cases}
+ \min(\fl{x/2},b-1)&x\le E,\\
+ b&E<x\le p+1,\\
+ \fl{x/2}&x>p+1 .
+ \end{cases}
+\]
+The clipped exponents agree with these values.  When $b_x=\fl{x/2}$
+the current term alone covers $x$ up to a constant.  On the plateau
+$b_x=b-1$, once $x\ge3b-3$ the earlier term also uses $b-1$,
+giving $8(b-1)+2L+6=24b\ge E$.  Before that point the current term
+and $2L$ suffice.  On the next plateau $b_{x-b_x}\ge b-1$, giving
+$6b+2(b-1)+2L+6=24b+6\ge p+1$.  Thus \eqref{eq:supply} holds.
+
+Fill $X_3$ with private names through fact $2^{E-1}$.  Insert user 0
+in order $3,2,1$, then fill $X_3$ with private names through fact $2^i$.
+Insert user 1 in order $3,2,1$ and files 0 and 1 each in order $1,2,3$.
+Complete all lists to their stated lengths.  Every long occurrence of
+these two names precedes its nonlong copies.  Since $E$ is odd and the
+supply holds each relevant level through the next odd index, the ideal
+levels follow $b_x$ through $p$.  Starting at any even boundary, the
+page policy either refuses at once or finishes the doubling in the
+first constant part of that epoch.  Thus the actual levels there lag by
+two raw indices.  User 0 has long home $e=E$ in the ideal run and $E+2$
+in the actual run.  The other three axes have homes in the final run
+through at least $p$ in either case.  Both runs have $I(j)=i$.
+
+For cells $(0,0),(1,1)$ in that order, write $32$ for assigning witnesses
+3 and 2.  Assignment $32$ always loses the one-outer comparison.
+If $e<i$, the first crossing is $e+b+1\le j$, after the level reaches
+$b$.  The two-outer tests delete $31,33$.  The public tests retain
+$12,21$, because the former needs the user 0 parent in suffix $i$ and
+the latter needs the user 0 middle fact there.  If $e=i$, no crossing
+exists through $j$ and those two public tests instead delete $12,21$
+by inclusion of the boundary.  Every other assignment survives.  With
+$s=2$ the two level sequences thus delete different assignments while both
+give six survivors.  With $s=4$ the actual run has $e<i$.  Keeping every
+two-outer assignment would leave eight survivors and break
+Lemma~\ref{lem:seven}.  This calculation concerns the ideal tests for
+these levels.  It gives no probability for a physical recovery.
+
+
+\section{From retained facts to the display law}\label{sec:physical}
+
+\subsection{What a ticket pays}\label{sec:tickets}
+Use independent stores for distinct attempts, called trials.  Within a
+trial use independent randomness across the four coordinates.  For a fixed
+coordinate, the same order applies across all lists and all fragments
+consulted together.  Separate draws for the strict attempt and the backup
+will be specified below.  Maintain trial stores from startup even if no
+earlier prefix has used them.  A read never changes which names are kept.
+
+Fix a route of coefficient $\theta\ge0$, inverse product $Q$ and $R$
+combinations of nomination slots.  A slot is a rank in a prescribed list of
+candidates, padded with blanks.  The proposed pair and all checks for a
+slot combination are deterministic given the stores.  Reject a nomination
+outside its original gate even if the name is in a retained head.
+Also reject repeated cells, blanks, absent mandatory positives, failed
+recoveries and observed vetoes.  Otherwise let $Y$ be the product of
+the weights defined below.
+Set $Y=0$ on rejection.  Each of four positive weights is at most four
+and there is at most one absence weight, at most two.  Thus $Y\le512$.
+
+Reserve a block of length $512\theta Q R$ split into $R$ equal parts.
+Each part pays length $\theta QY$ to its proposed pair and leaves the
+rest blank.  Make all block lengths and their order independent of
+the store contents.  Draw a uniform point from a pool of length
+$J_0M^2$, padding after the blocks.  Here $J_0$ is a fixed integer
+chosen large enough for the capacities proved above, distinct from the
+discount $B_x$ at $x=0$.  Skip zero-length blocks.  Division within a
+block gives one rank combination and an offset, so large blocks require
+only one read.  Equivalently, conditional on the block, choose a uniform
+combination and accept with probability $Y/512$.
+
+At fixed orders an available specified name has a unique slot per
+coordinate on that route.  The factor $R$ cancels the probability $1/R$ of selecting its slots.
+If any reservoir list lacks its prescribed name, both lengths are zero.
+Otherwise, for target $f$ with original gates $\calG$, the expected length is
+\begin{equation}\label{eq:pay}
+ \theta Q\,\Pr(\calG)\,\E[Y_f\mid\calG]
+      =\theta\,\E[Y_f\mid\calG],
+\end{equation}
+where $Y_f$ includes zero for a missing slot or failed check.  A
+membership search on a coordinate shares its gate with the nomination.
+There is no additional gate probability for each list searched.
+In particular \eqref{eq:pay} concerns the original gates before any
+truncation.  A lost veto can increase payment, while a lost positive
+can decrease it.  We bound both errors in absolute value.
+
+\subsection{Random words, counts and full-price heads}\label{sec:random}
+We give the elementary randomness and counting bounds used in both
+stores.  All moment orders below are fixed before taking $w$ large, except
+for the explicitly growing orders in inclusion--exclusion and in the
+large absence hash.
+
+\paragraph{Uniform polynomial evaluations.}
+To supply $k$-wise independent words at distinct names, use a uniform
+polynomial of degree less than $k$ over a binary field, then project
+to the requested bits.  Interpolation at any set of at most $k$ distinct points
+is a surjective linear map with equal fibers.  Choose the field degree
+to be the next power of two covering both the input and output widths.
+A uniform construction starts with $c=1$ in the binary field.  Given an
+element $c$ of absolute trace one, adjoin $z_0$ satisfying
+$z_0^2+z_0=c$.  The trace of $x^2+x$ vanishes, so this quadratic has no
+root in the current field.  Its two roots differ by one.  The relative
+trace of $cz_0$ is $c$, giving the next element of absolute trace one.
+Represent a field element by its two coefficients at each level.
+Multiplication and reduction require a fixed number of half-size
+multiplications and linear work per recursion level.  Depth-first
+evaluation has geometric scratch and polynomial work in the degree.
+Powers use squaring and multiplication from the binary exponent.
+For degree $O(w)$ the scratch is $O(w)$ bits.  The coefficient array
+is charged separately.
+
+\paragraph{Moment bounds.}
+For $m$ independent Bernoulli variables of probability $p$ with sum $Y$
+and mean $\mu=mp$, and fixed even $h$, expansion yields
+\begin{equation}\label{eq:moment}
+ \E(Y-\mu)^h\le h^h\max(1,2\mu)^{h/2},\qquad
+ \E (Y)_h=(m)_h p^h\le\mu^h ,
+\end{equation}
+where $(a)_j=a(a-1)\cdots(a-j+1)$ and $(a)_0=1$.  Indeed a centered
+term vanishes if any index occurs once.  At most $h/2$ indices remain,
+each with absolute moment at most $2p$.  There are at most $h^h$
+partitions into equal-index classes and at most $m^k$ choices for $k$
+classes.  The falling moment counts ordered distinct indices.
+
+For uniform sampling without replacement from a finite population of
+zeros and ones, the centered convex moment is bounded by the independent
+moment at the same population proportion.  To see this, first draw an
+unordered sample of $m$ different population indices.  Independently
+draw the repetition pattern of $m$ independent uniform population
+indices.  Assign its distinct symbols uniformly without replacement
+from the sample.  Unconditionally this produces the independent law.
+Conditional on the sample, the resulting sum has mean the sum on that
+sample by symmetry.  Convexity proves the claim.  For falling moments,
+the chance of $h$ prescribed successes is a product of successive
+remaining success proportions, each at most the first.
+
+\paragraph{Fixed heads.}
+A head keeps a prescribed number of smallest keys of a list, breaking
+ties by name.  For ordinary full-price reads one can use pairwise
+independent uniform binary marks and one fixed large head per list.
+Condition on the target word passing at inverse $D$.  In a list of size
+at most $D$, the expected number of other passers is at most one.
+The large order below allows a bound of $2+o(1)$ as well.  A head of
+size $H_0$ can miss a passing target only if at least $H_0$ other
+names pass.  Markov's inequality therefore controls all such lookups,
+including verification of earlier tied suppliers.  The assigned name
+is nominated by its rank in the head, with $H_0$ padded slots.
+False positives cannot be fabricated since these heads retain the
+names.  Missing a competing witness or supplier is charged as an error.
+
+\subsection{The small store and its positive weights}\label{sec:small}
+All list lengths, inverses, fragment scales and bucket ranges needed
+on the small clock are bounded by fixed powers of $w$.  Take a power of
+two $t_s$ above these bounds and the total substream length.  For example
+$2^{2D_sL+100}$ suffices for large $w$.  Use mark domain $Q_s=4t_s$
+with the usual order by mark and then name.  A gate at inverse $D$
+is the event that the mark is below $Q_s/D$.
+
+\paragraph{Many approximately independent marks in linear seed space.}
+For two independent uniform elements $a,b$ of a binary field of size
+at least $U^{32}$, use as bit $i$ a nonzero fixed binary linear
+functional of $ba^i$.  Give every name and bit position a different
+positive index below $U^3$.  A nonempty parity corresponds to a
+nonzero polynomial in $a$ of degree below $U^3$.  It has at most that
+many roots, by factoring off each root.  Away from a root, averaging
+over $b$ gives zero signed bias.  Thus the bias is at most $U^{-29}$.
+XOR all marks with one shared independent uniform word to give each
+mark exact uniformity.  This preserves the bias bound.
+
+For $j\le\ceil{\sqrt w}+3$ marks, expand each point indicator as a
+product of half-sums of signed bits.  For $d$ bits its difference from
+$2^{-d}$ in absolute probability is at most $U^{-29}$ by the parity
+bound.  Summing over $2^d$ patterns, where $d=O(\sqrt w\log w)$, gives
+distance $2^{-\Omega(w)}$ to independent marks.  Conditioning on a
+specified target mark costs at most the polynomial factor $Q_s$.
+An independent seed supplies the bucket words in
+Section~\ref{sec:negative}.  Both seeds use $O(w)$ bits.
+
+\paragraph{Positive recovery.}
+For each list in fragment $i$, retain the first $T_i+1$ keys with their
+later bits and record the true list count in the fragment, where
+\[
+ T_i=2^{10+u_i}.
+\]
+Enlarge the retained head by a fixed constant if necessary for extra
+probes.  A primary positive in a specified home or suffix must be found
+in the required range.  Read its actual home $i$.  If that fragment of
+the assigned list has $m$ names, the price ensures $m/D\le2^{u_i}$.
+For a suffix this follows from the list length bound and monotonicity
+of $u$.  For \eqref{eq:Xe} use $m\le 2^e$ in the specified home.
+Require at most $T_i$ passers there, detected by the extra key.
+If the assigned positive instead uses whole-list uniqueness, use the
+whole list for $m$, require $D\ge m$, and use cutoff $T=1$.  The first
+two marked keys in the union of the heads detect uniqueness.
+These are alternatives on a coordinate.  Only one reciprocal is used.
+
+For $T=T_i\le w^{1/4}$ or $T=1$, put $J_s=\ceil{\sqrt w}$ and
+\begin{equation}\label{eq:reciprocal}
+ P_T=1-\sum_{k=T}^{\min(m-1,J_s-1)}
+  (-1)^{k-T}\binom{k-1}{T-1}\binom{m-1}{k}D^{-k}.
+\end{equation}
+Multiply a successful positive by $1/P_T$ and give a failed positive
+weight zero.  An empty sum gives $P_T=1$.  Here is the justification
+conditional on a target mark.  For $m-1$ other pass indicators in list
+order, the event of at least $T$ passes is the disjoint union over the
+index of the $T$th pass and its $T-1$ preceding passing indices.  For
+each choice exclude any additional earlier successes by inclusion--exclusion.
+A term involving $k$ successes has its last index distinguished, and
+$\binom{k-1}{T-1}$ choices of the other designated indices.  On a
+configuration with $a>0$ additional successes, truncating the exclusion
+sum at order $b<a$ gives
+$\sum_{r=0}^b(-1)^r\binom ar=(-1)^b\binom{a-1}b$ by Pascal's identity.
+Thus consecutive truncations bracket the true probability, including
+for dependent marks.  With independent marks the reference terms are
+exactly those in \eqref{eq:reciprocal}.
+
+If the expansion has not ended, the adjacent term at $k=J_s$ is at most
+\[
+ 2^k(\e\mu/k)^k,\qquad \mu=(m-1)/D\le \max(1,w^{1/4}).
+\]
+This follows from $\binom{m-1}k\le(\e(m-1)/k)^k$ by integrating $\ln x$
+to bound $k!$.  The term is smaller than any fixed inverse power of $w$.
+Transferring both truncations to the actual marks costs at most
+$2^{O(\sqrt w\log w)-\Omega(w)}$, since the number of terms including
+all subsets is at most polynomial in $w$ to power $O(\sqrt w)$.
+The independent success probability for $T_i$ is at least $1-1/1024$
+by the mean bound.  For uniqueness it is $(1-1/D)^{m-1}\ge\e^{-1}$
+for $m>1$, using $\ln(1+1/(m-1))\le1/(m-1)$, and one for $m=1$.
+The weights are at most four for large $w$.  The common denominator
+$D^{J_s}$ and the streamed sums use $O(\sqrt w\log w)$ bits.
+
+For $T_i>w^{1/4}$ use unit weight on successful recovery.  Take a fixed
+even moment order $h_s>16(B+20)$.  The conditional centered moment
+\eqref{eq:moment} transfers from independent marks with an exponentially
+small additive error by the same joint-word bound on each term.
+Since $\mu\le T_i/1024$, the probability of overflow is
+$O_{h_s}(T_i^{-h_s/2})+2^{-\Omega(w)}$ by Markov's inequality.
+In both cutoff regimes the mean positive weight, including all zeros,
+differs from one by $o(w^{-B-10})$ conditional on the original gate.
+
+\paragraph{Secondary probes.}
+A search at inverse log at least $\nu g-O(1)$ above a log count bound
+has conditional mean for other passers $O(2^{-\nu g})$ in the independent
+reference.  Take a fixed falling moment order $k>8/\nu$ and a head at
+least that large.  Applying \eqref{eq:moment} and the joint-word bound
+gives miss probability $O(2^{-6g})+2^{-\Omega(w)}$.  For a restriction
+through a home $e$, use the smaller of $e$ and the list exponent as
+the log count bound.  Count the union of the queried fragments in that
+list once.  A missed record in any such head requires at least the
+same number of other passers in the union.  There is no factor for
+the number of fragments.  These probes use no reciprocal.
+
+
+\subsection{The large store and its compressed prefixes}\label{sec:large}
+The effective supply implies a lower bound on scale.  Since
+$u_{i-u_i}\le u_i$ and $\log(W/(W-i))\le L$, \eqref{eq:actual} gives
+\begin{equation}\label{eq:diag}
+ 8u_i\ge i-4L-\Delta-9 .
+\end{equation}
+This applies at the end of any run with the level already available
+at its start.  Use fixed heads with later bits for the initial fragment
+through $p'=1024L$.  After it use one compressed list per fragment,
+with later bits, and open an absence structure with an independent hash
+at each suffix start as in Section~\ref{sec:negative}.  Also maintain whole-list
+heads for the full-price probes.  After $p'$ we have $S_i\ge w^{16}$
+for large $w$.  For $i>e_0$ in the large case,
+$u_i,B_i\ge g/128$ by \eqref{eq:diag}, $e_0=\fl{g/4}$ and $g>BL$.
+
+\paragraph{An invertible order with conditional count bounds.}
+Use a binary domain of size $Q_\ell$ with even bit length and
+$4U\le Q_\ell\le8U$.  Pad names with leading zeros.  Choose a fixed even
+$h>4\cdot10^7/\beta$ and put $h_*=h+4$.  Split the input into equal
+halves.  In each of three independent rounds of a block send
+$(a,b)$ to $(b,a+P(b))$ using binary addition in the field and independent
+$(h_*+2)$-wise uniform half-word functions.  Each round is invertible
+by recovering $b$ and adding $P(b)$ back.
+
+Consider at most $k=h_*+2$ distinct inputs.  After the first round,
+two new right halves coincide with probability zero if their old right
+halves were equal and with probability $1/\sqrt{Q_\ell}$ otherwise.
+Except for probability at most $\binom k2/\sqrt{Q_\ell}$ the new right
+halves are distinct.  Then the second round produces independent uniform
+right halves.  Except for the same collision bound these are distinct,
+so a third round supplies independent uniform final right halves.
+Coupling the final pairs to independent pairs until a collision and
+applying the triangle inequality bounds the distance between any two
+transition laws on ordered distinct inputs by
+$6k^2/\sqrt{Q_\ell}\le U^{-1/3}$ for large $w$.
+
+The uniform law on injective tuples is stationary since each block is
+a permutation.  On each new independent block couple equal tuples
+identically and unequal tuples by their common probability mass.
+After $60h_*$ blocks the distance from stationarity is at most
+$U^{-20h_*}$.  Each single image is exactly uniform.  Conditioning on a
+prescribed target image and expanding moments through order $h_*$ costs
+at most a factor $2Q_\ell(4U)^{h_*}$ in the distance bound.  Indeed
+conditioning costs $Q_\ell$ and the sum of absolute coefficients of
+the resulting count expansions is bounded by $2(4U)^{h_*}$.  This leaves
+error at most $U^{-10h_*}$.  The inverse permutation recovers each
+stored name from its image.
+
+For $m$ other distinct names let $Y$ count images below $Q_\ell/D$,
+conditional on the target image.  In the reference injection the available
+success proportion is at most $2/D$ and the difference between its mean
+and $m/D$ is at most one, since only one image has been removed.
+The convex-moment argument above and
+$|a+b|^h\le2^{h-1}(|a|^h+|b|^h)$ give
+\begin{equation}\label{eq:longmoment}
+ \E[(Y-m/D)^h]\le(4h)^h\max(1,2m/D)^{h/2}+U^{-10h_*}.
+\end{equation}
+For a fixed falling moment through order $h$ we can use
+$(2m/D)^k+U^{-10h_*}$ at order $k$.  The same estimates apply when
+the target is absent from the queried list.  They also apply to a
+depth tail by replacing $1/D$ with its dyadic fraction.
+
+\paragraph{Which gate keys fit.}
+For a list of length at most $2^a$ in a fragment of scale $S$, put
+$\ell_a=W-a$.  Suppose the inverse $D$ and scale satisfy
+\begin{equation}\label{eq:fit}
+ 2^a/D\le S/\ell_a,\qquad S/\ell_a\ge2^{g/512}.
+\end{equation}
+For a whole-list read we also use this bound with the relevant length
+exponent in place of $g$.
+With $m_0=\ceil{256S/\ell_a}$, the chance of more than $m_0$ passers
+is $O_h((S/\ell_a)^{-h/2})+U^{-10h_*}=O_h(2^{-8g})$
+by \eqref{eq:longmoment}, allowing one extra target.  For an assigned
+long positive of exponent $a$ on suffix $s>e_0$, we have
+\[
+ 2^a/D\le 2^{B_s+\delta_a}
+     =2^{B_s+L-\ceil{\log(W-a)}}\le S_i/(W-a)
+\]
+in every participating fragment $i$.  For a middle positive the price
+is at least as high.  The second inequality follows from
+$u_i\ge g/128$ and $2^L\ge W$.  For the specified home in
+\eqref{eq:Xe} take $a=e$, since its count is at most $2^e$.
+
+Keep the smallest images in increasing order with positive differences
+from the predecessor, starting with predecessor $-1$.  Encode a positive
+integer $d$ by $\fl{\log d}$ zeros followed by its binary representation.
+Add a fixed number of tag bits including the later bits.  Evict largest
+images until the encoded list fits a fixed sufficiently large multiple
+of $S$ bits.  On the count event the passing prefix has span at most
+$8U/D$.  Its encoding fits because its bit length is bounded by
+\begin{equation}\label{eq:gap}
+ 8m_0+2m_0\log(1+8U/(Dm_0))=O(S).
+\end{equation}
+This follows by concavity of $\log$ on the gaps and monotonicity of
+$m\log(1+x/m)$ in $m$.  In fact $m_0\ge2^a/D$, so the logarithm is
+$O(W-a)$.  At every earlier insertion the subset passing this same gate
+was no larger and had the same span bound.  At a first eviction of a
+passing key all larger nonpassers would already be gone, contradicting
+\eqref{eq:gap}.  This proves retention for this gate even though the
+program learned the price only at read time.
+
+\paragraph{Whole-list estimates.}
+Two consequences cover all extra large probes.  Use the initial
+fragment as a fixed head and retain at least $h+1$ head entries per
+list wherever a sparse probe is needed.  In particular extra fixed heads
+can be maintained alongside compressed lists.
+\begin{enumerate}
+\item With a log count bound $a\ge g/4-2$ in the large case, price $a$
+suffices through any requested range of fragments.  Through
+$\fl{g/8}$ there are at most $2^{\fl{g/8}}$ facts in whole fragments
+ending by that index.  The falling moment bound with mean at most
+$2^{2-g/8}$ up to a constant controls head losses there.  Beyond the
+split, \eqref{eq:diag} gives $u_i\ge g/256$.  Apply \eqref{eq:fit}
+with this same upper bound $a$ even when the true list is shorter.
+After summing over at most $w+1$ fragments the error is $O(2^{-5g})$.
+This covers $\min(e,a_2)$ in \eqref{eq:Xe}, since $e>e_0$ and
+$a_2\ge g$.  It also covers the full parent exponents and the early
+long records through $e_0$ at price $a_2$.
+\item If $a>D_sL/2$ or $a\ge g>BL$, price $a-a/256$ suffices on a
+whole list of log count bound $a$.  Split through $\fl{a/2}$.
+The early count has mean at most a constant times
+$2^{-a/2+a/256}$ under the gate.  Later $u_i\ge a/64$ by
+\eqref{eq:diag}, which covers the loss $a/256$ and implies
+$S_i/(W-a)\ge2^{a/512}$.  Use \eqref{eq:fit} with $a$ in place of
+$g$ in its second inequality.  The same estimates give total error
+$O(2^{-5a})$.  This is the long parent read at price $X-g$ in the
+second direct case.
+\end{enumerate}
+Each split is by fragment end.  A fragment crossing a split already
+has the scale of its end on opening.  The splits analyze existing data
+and require no prediction by the sampler.  The factors polynomial in
+$w$ are absorbed since $g>BL$ in the first estimate and $a>BL$ in
+the second.  Neither estimate asserts a vanishing error for a tiny list
+searched with only a constant surplus.
+
+\subsection{How to test absence without certifying a positive}\label{sec:negative}
+Only after the short parent lookup on $X$ succeeds do we use an
+absence weight on $Z$.  Its list in the chosen suffix has $m$ names.
+For suffix scale $S$ the negative price guarantees
+$m/D\le S$, since $D\ge2^{a-B_s-L}$ for the parent exponent $a$.
+The scale at the start of the fragment containing $s$ is $S_s$.
+A higher price on the same coordinate preserves the inequality.
+
+Use a hash independent of the order on a dyadic bucket domain of size
+$G=2^{16}S$.  In the large case use $(2w+2)$-wise polynomial evaluations.
+In the small case use the independent approximately uniform marks of
+Section~\ref{sec:small}.  A projection of a common hash word suffices
+for the different suffix sizes within one coordinate since a route
+consults at most one such test.  A name's depth is the number of leading
+zeros of its order word, capped at its word length.  At each suffix
+start, open a store of pairs (depth, bucket), deepest first, and within
+each layer sort by bucket.  Include multiplicities.  Insert all later
+facts of that list, evicting from the end to respect a fixed multiple
+of $S$ bits.
+
+\begin{lemma}\label{lem:absence}
+Given the original gate, except for an order-count event of probability
+$o(w^{-B-10})$ in the small case or $O(2^{-6g})$ in the large case,
+the following weight has conditional mean over the bucket hash equal
+to the ideal absence indicator up to $o(w^{-B-10})$ or $o(U^{-4})$,
+respectively.  Query only the target depth.  A matching bucket gives
+zero.  With no match, let $n'$ be the retained count there including
+multiplicities and pay
+\begin{equation}\label{eq:bucket}
+ \min\{2,(1-1/G)^{-n'}\}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix the target order word and put $j_0=\log D$.  Let $n_j$ be the
+true number at depth $j$.  For every $j\ge j_0$, bound the entire
+tail of depth at least $j$, with expected count at most $m2^{-j}$
+in the independent reference plus at most one for the target.  The
+conditional centered moment bounds give, simultaneously,
+\begin{equation}\label{eq:depth}
+ n_j\le1+2m2^{-j}+(1024S)^{3/4}.
+\end{equation}
+Indeed a violation needs a deviation of order at least $S^{3/4}$
+with reference mean at most $S$.  By \eqref{eq:moment} or
+\eqref{eq:longmoment}, the exceptional probability per depth is at most
+$O_{h_s}(S^{-h_s/4})+2^{-\Omega(w)}$ or
+$O_h(S^{-h/4})+U^{-8h}$, respectively.  Sum over $O(L)$ or $O(w)$
+depths.  Here $S\ge2^L$ on the small clock and $u_i\ge g/128$ at a
+large suffix.  The claimed exception bounds follow.
+
+Under \eqref{eq:depth}, $n_j/G<1/8$ for large widths and
+\[
+ \sum_{j\ge j_0}(1+j-j_0)n_j=O(S).
+\]
+For the geometric term use $m2^{-j_0}\le S$ and sum the weighted powers
+of $1/2$.  For the additive terms use $L^2 S^{3/4}=o(S)$ in the small
+store and $w^2 S^{3/4}=o(S)$ in the large store.  Encode the sorted
+buckets as gaps plus one, so equal buckets cost a positive number of
+bits.  The code from \eqref{eq:gap} now costs at most
+$8n_j+2n_j\log(1+G/n_j)$ bits at a nonempty layer.  With $k=j-j_0$,
+\[
+ n_j\log(1+G/n_j)\le (1+k)n_j+2G2^{-k},
+\]
+by factoring out $2^k$ and using $\log(1+x)\le2x$ for $x\ge0$.
+Summation and the $O(L^2)$ or $O(w^2)$ bits of layer metadata give
+$O(S)$.  These bounds hold for any bucket values.  The same first
+eviction argument used for positives ensures that every required layer
+is present, since its counts could only be smaller at earlier times.
+
+The target lies at depth at least $j_0$.  A true member therefore gives
+zero on this good event.  For an absent target, fix the orders and
+condition on the target hash.  With independent hashes the no-match
+probability at its layer is $(1-1/G)^{n'}\ge1-n'/G>1/2$.
+Apply consecutive inclusion--exclusion bounds to the event of no match,
+using the alternating identity in Section~\ref{sec:small}.  At orders
+$2w-1,2w$ the large hash reproduces all needed probabilities even after
+conditioning.  The adjacent width is at most $(1/8)^{2w}/(2w)!$.
+For the small hash take consecutive orders ending at
+$\ceil{\sqrt w}-2$.  The analogous bound at that order plus
+$2^{O(\sqrt w\log w)-\Omega(w)}$ covers the transfer over the
+polynomially many names.  The bounded reciprocal in \eqref{eq:bucket}
+gives the asserted errors.  Exceptional orders can lose a veto or
+create one and are charged separately.
+\end{proof}
+
+
+\subsection{Nominating names and checking the exact case}\label{sec:nom}
+At each coordinate use one of the following nominations and its
+specified checks. Reserve all ranks of a fixed nomination head, blanks
+included. A uniqueness test has one slot, blank unless exactly one name
+qualifies. Fragment heads for verification add no slots. Whole-list heads
+and probes use the same order. Use independent reservoirs where indicated.  A positive from
+a list is always checked against the actual name, its invertible image,
+or a later bit on an actual occurrence of that name.
+
+\paragraph{Direct and correction routes.}
+Use the fixed heads of Section~\ref{sec:random} with the prices of
+Sections~\ref{sec:correction} and~\ref{sec:directgeom}.  Nominate
+from the assigned list.  Check supplier guesses, all relevant earlier
+ties and the first witness when required.  In the second direct case
+use the large order on the axis of the reduced-price long parent and
+the same order for the full-price heads there.  In a separated
+correction route the one cross comparison can use both full maxima.
+It needs no home or box tests.
+
+\paragraph{All assignments on two active labels, or outside the box.}
+Use the full assigned list exponents.  On the small clock require
+whole-list uniqueness for each assigned name, including a nonshort
+one, with its single weight from \eqref{eq:reciprocal}.  If checking
+the box, a nonshort assignment can probe the shortest list with
+surplus at least $g$.  A shortest assignment itself certifies the
+corresponding membership.
+
+On the large clock, a shortest assigned list needing no other probe
+on its coordinate uses an independent one-item reservoir.  For a
+nonshort list of exponent $a$ put $b'=\fl{\beta g}$.  Use price
+$a-b'$ and $2^{b'+1}$ slots.  Concatenate passing keys in fragment
+order, each once, and select a padded rank.  Pay zero on overflow.
+The inverse times the slot count is $2^{a+1}$.  Since $a\ge g$ and
+$b'\le a/256$, the second whole-list estimate in
+Section~\ref{sec:large} covers retention.  The conditional mean of
+other passers is bounded in the reference by $2^{b'}$ up to a
+unit shift.  By \eqref{eq:longmoment} overflow costs
+$O_h(2^{-b'h/2})+U^{-8h}$.  A shortest-list probe has surplus
+$g-b'$.  For three labels, take the Boolean disjunction of the four
+failures of box membership to verify exclusion once.  With two labels
+there is no such test.
+
+\paragraph{Inside the box.}
+When the assigned label is nonshort on a coordinate, nominate the
+name from the shortest list's fixed head.  Test the assigned positive
+at its own price.  For a small nonshort primary use the actual home
+cutoff and weight, unless the positive is furnished by the immediate
+preceding-record rule.  In that rule the sparse nonlong probes and
+their later bits suffice.  For a small shortest assigned name require
+whole-list uniqueness even if the parent absence test also uses this
+coordinate.  For a large shortest assigned name use its one-item
+reservoir only if the route plans no other probe there.  If a longer probe
+is possible, nominate from the shortest list's fixed head at the common price.  There is no second
+primary weight on that coordinate.
+
+To check the price surpluses, a middle suffix saves at most $g/2$ and
+its length exceeds the shortest exponent by at least $g$.  A long
+suffix can save another $\delta_a\le L$ on the large clock.  The same
+calculation for a negative price leaves surplus at least $g-g/2-L$
+over the short positive on the large clock.  A small negative can
+instead share the uniqueness test at the full short price.  The
+explicit $a_1+\nu g$ or $a_1+\beta g$ term of \eqref{eq:Xe} covers the
+short nomination when the long home is priced by time.  The term with
+$\min(e,a_2)$ covers all nonlong records through that home.
+For a preceding-record test the short nomination is covered by the
+gap $a_2-a_1$.  Thus all extra small probes have surplus at least
+$\nu g-O(1)$.  Each additional large probe either has surplus at least
+$\beta g-O(1)$, giving error $O(2^{-6g})$ by the falling moment bound,
+or uses one of the whole-list estimates of Section~\ref{sec:large}.
+
+For the untested outer in a two-outer route, the price of its long
+positive on suffix $r$ covers all nonlong records on that axis with
+surplus at least $g-B_r$ on the small clock and $g-B_r-L$ on the
+large clock.  It can therefore verify priority bits even before $r$.
+On a full-price complementary route, each assigned long home is
+recovered at full price.  All earlier nonlong records on that axis
+are cheaper by at least $g$.  A single Boolean calculation on these
+records and the assigned homes determines the complement.  Actual
+order within a fragment is supplied by the strictly later bits.
+A required positive never comes from an absence hash.  These checks
+also cover the case of equal names at different positions, whose
+orders are independent.
+
+\subsection{The error in mean ticket length}\label{sec:errors}
+For clarity fix the constants used for the final distribution.  We
+will verify below that $C=1024$ suffices for the overlap and strict
+attempt bounds.  Choose
+\begin{equation}\label{eq:constants}
+ c=14800(C+1),\qquad K_c=14c,\qquad
+ \max(c,K_c,C)2^{-g_0}\le 10^{-3}.
+\end{equation}
+The symbol $c$ without an index is a constant.  Increase the integer
+$g_0$ as required below.  In the separated cases use coefficients
+$1-K_c\eta$ for the main routes and $K_c\eta$ for the correction.
+Define
+\[
+ g_f=(1-K_c\eta)q_f+K_c\eta\,a_f.
+\]
+The next bound includes truncations and uses exact ranks and weights.
+
+\begin{lemma}\label{lem:error}
+There are fixed choices of heads and of $g_0$ such that, for all
+sufficiently large widths, one separated trial has expected ticket
+length $a'_f$ for each ordered target satisfying
+\begin{equation}\label{eq:error}
+ |a'_f-g_f|\le\eta .
+\end{equation}
+In each direct channel the error from its stated ideal count is at
+most $\deltadir=10^{-5}$ per target.
+\end{lemma}
+\begin{proof}
+First fix a route and the target's original gates.  Integrate the slots
+as in \eqref{eq:pay}.  For a true positive with the required home or
+suffix, use the random primary weight including the indicator of the
+cutoff.  Its mean is $1+o(w^{-B-10})$ in the small store.  In the large
+store unit weight loses at most the corresponding retention and overflow
+probabilities.  A reservoir gate has no further loss.  These primary
+weights for fixed positive requirements depend on separate coordinate
+randomness.
+
+Fix the orders and consider all required secondary lookups.  Outside
+the exceptional lookup events their bits and memberships are exact.
+A positive in a wrong home cannot pass a required home check.
+A missing mandatory positive pays zero.  If a route would have failed
+an exact negative or priority condition, a wrong payment requires a
+missed test or an error of the absence estimator.  In particular an
+erroneous exclusion of the box or admission of the complementary case
+is covered by the same secondary lookup bounds.  When an assigned
+positive is required to classify a complement, failure to obtain that
+positive gives zero even on the complementary route.
+
+For an eligible absence test take the expectation over its independent
+bucket hash at these fixed orders.  No other decision reads that hash.
+By Lemma~\ref{lem:absence}, on good depth counts it replaces the
+absence weight by the true indicator up to its stated error, multiplied
+by bounded positive weights.  On exceptional counts or probes, charge
+the absolute difference in either direction using the uniform weight
+bound.  Now the ideal decision for a fixed target and guess depends
+only on the data.  Average the primary weights on the original gates
+without further conditioning on any good event.  Their product mean
+factors across coordinates.  For an impossible mandatory positive
+the physical and ideal lengths are both zero.  This argument avoids
+any independence requirement between retention of a name and a
+secondary search on the same axis.
+
+There are at most a constant times $1+g$ routes per target, counting
+all early-home guesses, since $j=O(g)$.  In the small store the total
+unscaled main error is at most
+\[
+ O(1+g)\bigl(o(w^{-B-10})+O(2^{-6g})+2^{-\Omega(w)}\bigr).
+\]
+Here $g\le BL$ and $2^{-BL}\ge (2W)^{-B}$.  The first and third
+terms are $o(\eta)$ after summation.  By increasing $g_0$ the middle
+term is at most $\eta/4$ uniformly.  In the large store the errors
+are bounded by a polynomial factor in $w$ times $O(2^{-5g})$ from
+a bounded number of probes per route and at most $w+1$ fragments
+and $w+4$ depths per probe, plus $O(1+g)o(U^{-4})$.  The factor can be
+bounded by $O((w+1)^3)$ from these three loops.  Since $g>BL$ and
+$g\le w$, these errors are $o(\eta)$.
+
+The number of direct or correction guesses per target and of full-price
+probes per guess is bounded by an absolute constant.  For example
+there are at most $3^4$ supplier guesses and $3^2$ label assignments
+per channel, and even checking all three lists on all four coordinates
+uses only twelve memberships per guess.  The Markov bound in
+Section~\ref{sec:random} makes the direct error at most $\deltadir$
+and the unscaled correction error at most $1/(100K_c)$ by choosing
+a sufficiently large fixed head.  Reserve half of these allowances for the vanishing error of the
+reduced-price direct parent.  The scaled correction then costs at most
+$\eta/100$, proving \eqref{eq:error}.
+\end{proof}
+
+One may take $h_s=2^{30}$, $h=2^{40}$ and the secondary small falling
+order $2^{34}$.  First fix these orders and the global head sizes,
+for example $H_0=2^{80}$ for the fixed heads.  Next fix $g_0$ to
+absorb the constant in the small secondary bound and satisfy
+\eqref{eq:constants}.  To choose $J_0$, sum the upper bounds in
+Sections~\ref{sec:directgeom} and~\ref{sec:capacity} in units of $2^{2v}$.
+Use the geometric series there, with a loss of at most $23$ in
+\eqref{eq:discount} for $\Delta=32$.  This allowance covers
+$41/2$ and the unit rounding error, and also the clipped case.
+Allow a factor $2^4$ for inverse rounding and $(2H_0)^4$ for
+padding relative to full inverses.  The large rank lists cost at
+most twice the full inverse per axis after their price reduction.
+Allow $512$ for weights and $16$ to convert $2^{2v}$ to $M^2$.  Round the resulting constant up to an
+integer $J_0$.  These constants are independent of the supply and stream.  Increasing $J_0$ does not change
+\eqref{eq:error} since that inequality is in units of length before
+division by the pool size.
+
+
+\subsection{An independent backup that uses the granted pages}\label{sec:reserve}
+A successful request stores the current fact and a presence bit.  Maintain
+one column per physical list in the acquired pages.  The entry indexed by
+a fact's rank among archived facts of that list points to its page.  Such
+a rank never exceeds the number of pages already acquired.  The first
+page is available for startup.  Facts that did not acquire a page, including
+those for which no request was made, belong to the remaining part of their
+own list.  This split depends only on the input and supply.  All other
+sampling structures still process their full prescribed inputs.
+
+Maintain an ordered two-item reservoir for the remaining part of each
+list.  For the first two names insert the $i$th at a uniform position
+in $[1,i]$.  Subsequently draw a uniform rank in $[1,i]$ and replace
+the corresponding slot if the rank is at most two.  For two distinct
+old names their ordered probability changes from $1/(i-1)_2$ to
+$(1-2/i)/(i-1)_2=1/(i)_2$.  For a specified new name position it is
+$(1/i)/(i-1)=1/(i)_2$.  This proves the ordered law, including the
+uniform one-name marginal.  For draws with replacement keep two
+independent one-item reservoirs, each replacing with probability $1/i$.
+The single-item induction multiplies an old probability $1/(i-1)$
+by $1-1/i$.  Use independent coins for the modes and lists.
+
+Suppose $a$ names of a selected list are archived and $b$ are in its
+remaining part.  For two draws without replacement take ordered distinct
+ranks in $[1,a+b]$, with archived ranks first.  Use archived names
+directly.  For the $j$ remaining positions use the first $j$ entries of
+the ordered reservoir in position order.  A specified pattern of these
+positions has probability
+\[
+ \frac{(a)_{2-j}(b)_j}{(a+b)_2}.
+\]
+Given that pattern, the two parts are independent uniform ordered
+tuples of the indicated sizes.  The numerator cancels, giving exactly
+$1/(a+b)_2$ for each possible output.  Empty parts receive no rank.
+For replacement draws use independent combined ranks and a separate
+remaining-part reservoir for each position.  The same calculation uses
+powers instead of falling factorials.  Reusing one slot on a two-name
+remaining part would give probability $1/2$ to a specified repeated
+pair where the required probability is $1/4$.
+
+Choose a largest active rectangle, breaking ties by physical label.
+If its area $G<4$, the stored heads of four names suffice to enumerate
+the entire active union.  Draw a uniform ordered distinct pair from it.
+For $G\ge4$ choose an axis of length $a'\ge2$, with the other length
+$b'$.  Draw two different names on the first axis and two independent
+names with replacement on the second, using the archive rules above.
+This gives two distinct true cells on every tape.  Write $f_f$ for
+the unconditional backup probability of target $f$ in the exact-rank
+calculation.  Since $n\le3G$ and $(a')_2\ge(a'/2)^2$,
+\begin{equation}\label{eq:backup}
+ N f_f\le D_0=36 .
+\end{equation}
+The archive is fixed given the input and supply.  The backup uses independent words.
+
+\subsection{Stopping after direct reads}\label{sec:directlaw}
+Choose the first channel of Section~\ref{sec:directgeom} with probability
+$\lambda_0=3/10$ and the ordinary-only channel otherwise.  This choice
+precedes attempts in the chosen channel.  The ideal mean in the first
+channel lies between $1$ and $1+648\,2^{-14}$ by \eqref{eq:ordinary}
+and the bound of nine on all assignments.  The second mean is $\pi$.
+After separate normalization, the $3:7$ mixture has density
+relative to the uniform ordered law in
+\[
+ \begin{cases}
+ [3072/10645,\ 3/2] &\text{for nonordinary pairs},\\[2pt]
+ [7/10+3072/10645,\ (1-72\,2^{-14})^{-1}]
+       &\text{for ordinary pairs}.
+ \end{cases}
+\]
+The first lower endpoint is $(3/10)/(1+648\,2^{-14})$, and the upper
+one uses $a_f\le5$.  On ordinary pairs the first normalized count is
+at most one and the second equals $1/\pi$.
+
+If the ideal lengths are $d_f$ and actual expected lengths $d'_f$,
+both means exceed $1/2$ by Lemma~\ref{lem:error}.  Using
+$0\le d_f\le9$ and $|d'_f-d_f|\le\deltadir$,
+\[
+ \left|\frac{d'_f}{\bar d'}-\frac{d_f}{\bar d}\right|
+ \le\frac{\deltadir}{\bar d'}+
+      \frac{d_f\deltadir}{\bar d'\bar d}
+ \le80\deltadir .
+\]
+Each independent trial succeeds with probability $z\bar d'/J_0\ge
+1/(72J_0)$.  Maintain a fixed number $R_0$ of independent copies for
+each channel from startup, choosing $R_0$ so that
+$(1-1/(72J_0))^{R_0}\le10^{-5}$.  Return the first success and use the
+independent backup on exhaustion.  For a channel of success probability
+$p_d$, the probability of reaching attempt $k$ is $(1-p_d)^{k-1}$.
+Summing its target probabilities gives normalized density
+$d'_f/\bar d'$ times the probability of at least one success.
+By \eqref{eq:backup}, exhaustion changes the density by at most
+$36\cdot10^{-5}$ since the successful density is also below 36.
+The complete direct law consequently has margin at least $1/100$
+inside both endpoints $1/4,7/4$ before rank rounding.
+
+\subsection{One strict attempt for a separated pair}\label{sec:strict}
+A fixed exhaustion probability could exceed the shrinking allowance
+proportional to $\eta$.  A separate attempt will fail with probability
+$O(\eta)$ and return only cells with unique witnesses.
+
+\begin{lemma}\label{lem:minorder}
+A uniform algorithm uses $O(w)$ bits to sample an order in which each fixed
+name of any set of $m$ distinct names is first with probability at most
+$\kappa/m$, where $\kappa=1.005$.
+\end{lemma}
+\begin{proof}
+Use marks in a binary field of size $D_*\ge K_*U$ from a polynomial
+of independence order $l_*+2$, where $l_*$ is a large fixed even
+integer.  Interpret marks as integers starting at zero, breaking ties
+by name.  For $m=1$ the assertion holds.  Otherwise condition on the
+target mark $b$.  The number of other marks strictly below it has
+mean $\mu=(m-1)b/D_*$.  Being first requires that number to be zero.
+
+For $\mu\le A_*$ take the even inclusion--exclusion upper bound through
+order $l_*$.  It agrees with its independent counterpart by the
+conditional independence available.  Its excess over the independent
+zero probability is at most $A_*^{l_*+1}/(l_*+1)!$ by the adjacent
+lower bound.  The fraction of such grid points times $m$ is at most
+$2A_*+1/K_*$.  The mean of the independent zero probability on the
+whole grid is at most $1/m+1/D_*$, by integrating the decreasing function
+$(1-x)^{m-1}$ and including its first grid value.
+
+For $\mu>A_*$ the fourth centered moment is at most $\mu+3\mu^2$.
+The all-equal indices contribute at most $\mu$ and the three pairings
+at most $3\mu^2$.  Hence the probability of zero is at most
+$\mu^{-3}+3\mu^{-2}$.  The grid spacing in $\mu$ is $(m-1)/D_*$.
+The tail mean times $m$ is at most
+\[
+ 2\left(\frac{1}{2A_*^2}+\frac{3}{A_*}\right)
+      +\frac{A_*^{-3}+3A_*^{-2}}{K_*},
+\]
+using the first term and the integral.  Choose $A_*$, then $l_*$ and
+$K_*$ so that the total excess over one after multiplying by $m$ is
+below $.005$.  For example $4096,2^{16},2^{20}$ work by
+$l!\ge(l/\e)^l$.  Only a constant number of field coefficients and
+the current first name per list are needed.
+\end{proof}
+
+Draw two independent labels with probabilities $|X_i||Z_i|/M$.
+At each position take the first name of each of its two lists.  Use
+independent orders from Lemma~\ref{lem:minorder} per position and axis,
+shared across all lists on that axis.  Against each other active label, choose
+the axis where the selected label has larger length exponent.  On that
+axis require its first name to precede the rival's first name strictly
+in the common order.  Reject failure of any comparison and repeated cells.
+A successful name on the comparison axis cannot belong to that rival.
+Thus each successful cell has a single witness.
+
+For any pair of active labels the exponent differences on both axes
+are at least $g$, by subtracting their individual area exponents from
+the cross sum.  The rival list on the comparison axis therefore has
+size at most $2\eta$ times the selected size.  Failure requires the first
+name of the union to be in the rival list.  Its probability is at most
+$2\kappa\eta$ by Lemma~\ref{lem:minorder}.  There are at most four
+comparisons.  Before checking repetition, a specified successful cell
+has probability at most $\kappa^2/M$ at one position, since it has
+one label and that label's area cancels its two length denominators.
+By independence the probability of repeating successful cells is at
+most $\kappa^2/M$.  Since $M\ge 2^v/4$ and $g\le v$, the failure
+probability $\rho$ satisfies
+\[
+ \rho\le 8\kappa\eta+\kappa^2/M\le C\eta .
+\]
+Write $t_f$ for the probability of returning $f$ in this attempt alone.
+Each such output has probability at most $\kappa^4/M^2$.  Consequently
+\begin{equation}\label{eq:strict}
+ \sum_f t_f=1-\rho,\qquad
+ \frac{N t_f}{1-\rho}\le\frac{\kappa^4}{1-C\eta}\le1.2 .
+\end{equation}
+
+\subsection{The complete separated law and its two margins}\label{sec:law}
+First bound the discrepancy between $M^2$ and $N$.  For two rectangles
+the sum of the two minima of their exponents is the sum of their
+individual area exponents minus the cross sum, at most $v-g$.
+Thus each pairwise intersection has area at most $2^v\eta$ and
+$M-n\le3\cdot2^v\eta$.  The fraction of ordered pairs touching a
+multiply witnessed cell is at most $2\cdot3\cdot2^v\eta/n\le24\eta$.
+Also $1/n\le4\eta$.  Using $z=(n/M)^2(1-1/n)$ and
+Lemmas~\ref{lem:correction} and~\ref{lem:seven}, we obtain with the
+same $C=1024$
+\begin{equation}\label{eq:mean}
+ 1-C\eta\le z\le1,\qquad
+ 1\le\bar q,\bar a,\bar g\le1+C\eta .
+\end{equation}
+Indeed $1-z\le2(M-n)/M+1/n\le28\eta$ and the largest mean excess
+is at most $6\cdot24\eta$.  With $x=c\eta$ the coefficients
+\eqref{eq:constants} imply
+\begin{equation}\label{eq:mix}
+ 1\le g_f\le7-2K_c\eta\le7(1-4x),\qquad
+ 1-\eta\le\bar a'\le1+(C+1)\eta .
+\end{equation}
+
+Maintain $J_0$ independent separated trials from startup.  Write
+\[
+ p_*=\frac1{J_0},\qquad p=\frac{z\bar a'}{J_0},\qquad
+ \lambda=\frac{1+x}{4},\qquad
+ \alpha=\frac{\lambda}{1-(1-p_*)^{J_0}} .
+\]
+Summing the lengths in Lemma~\ref{lem:error} shows that $p$ is a trial's
+success probability before arithmetic rounding.  The decision to enter depends only on $\alpha$.  We have $0<\alpha<1$ since the denominator
+is at least $1-\e^{-1}$ and $x\le.001$.  Enter the batch with probability
+$\alpha$ and take the first success in its $J_0$ trials.  On nonentry or
+exhaustion make the single independent strict attempt.  If it fails
+use the independent backup.
+
+Set $S(p)=\alpha\sum_{i=0}^{J_0-1}(1-p)^i$.  The chance of reaching
+trial $i+1$ is $\alpha(1-p)^i$.  The law on ordered targets is
+\begin{equation}\label{eq:full}
+ P(f)=\frac{a'_f S(p)}{J_0M^2}
+   +\underbrace{\bigl[(1-\alpha)+\alpha(1-p)^{J_0}\bigr]}_{1-pS(p)}
+                   (t_f+\rho f_f).
+\end{equation}
+The first term sums to $pS(p)$.  By \eqref{eq:strict} and the backup
+law the last factor sums to $(1-\rho)+\rho=1$.  Both ways of reaching
+the strict attempt and the mass of its failures are needed for
+normalization.
+
+\begin{lemma}\label{lem:margins}
+For every ordered target, before arithmetic rounding,
+\[
+ \frac14+\frac{x}{8}\le NP(f)\le\frac74-\frac{x}{8}.
+\]
+\end{lemma}
+\begin{proof}
+We have $p_*S(p_*)=\lambda$.  Since $S$ is nonincreasing and
+$pS(p)=\alpha[1-(1-p)^{J_0}]$ is nondecreasing,
+\[
+ R_*=\frac{zS(p)}{S(p_*)}
+ \quad\text{lies between }z\text{ and }1/\bar a'.
+\]
+For $p\ge p_*$ the first monotonicity gives $R_*\le z$ and the second
+gives $R_*\ge zp_*/p=1/\bar a'$.  For $p\le p_*$ the inequalities
+reverse.  This includes equality.  Consequently the first contribution
+to the density in \eqref{eq:full} is $\lambda a'_f R_*$, bounded below by
+\begin{equation}\label{eq:lower}
+ \frac{(1+x)(1-\eta)(1-C\eta)}{4(1+(C+1)\eta)}
+ \ge \frac14+\frac{x}{8}.
+\end{equation}
+Indeed the product of the last three factors after extracting
+$(1+x)/4$ is at least $1-2(C+1)\eta$ by
+$1/(1+y)\ge1-y$ for $y\ge0$.  Use $(C+1)\eta=x/14800$ and $x\le.001$.
+Further payments only increase this lower bound.
+
+The first contribution is bounded above by
+\begin{equation}\label{eq:upper}
+ \frac{(1+x)[7(1-4x)+\eta]}{4(1-\eta)}
+     \le \frac74(1-2x).
+\end{equation}
+After multiplying by $4(1-\eta)$, the difference of the right and left
+numerators is $7x-8\eta+28x^2+13x\eta\ge0$.  If $t_f=0$, add at most
+$36C\eta$ from the backup by \eqref{eq:backup}.  The upper margin is
+then at least $7x/2-36C\eta\ge x/8$.
+
+If $t_f>0$, both cells have single witnesses, so $q_f=a_f=g_f=1$.
+Use the actual batch mass $pS(p)$ in \eqref{eq:full}.  The density
+conditional on batch success is $a'_f/\bar a'\le(1+\eta)/(1-\eta)$.
+The remaining density is at most $1.2+36C\eta$ by
+\eqref{eq:strict}.  Their convex combination is at most
+\[
+ \max\{(1+\eta)/(1-\eta),1.2+36C\eta\}\le1.236<7/4-x/8.
+\]
+On this support the batch density is small enough to admit the strict attempt.
+\end{proof}
+
+
+\subsection{Finite ranks and arithmetic on every path}\label{sec:round}
+The calculations so far used exact uniform integer ranks and real ticket
+lengths.  Gate thresholds, order seeds and bucket seeds already use fixed
+numbers of uniform bits.  Counters, exponents and all exact integer
+tests above can be computed by shifts, comparisons and addition or
+subtraction.  For products use shifted addition for the set multiplier
+bits.  Long division scans dividend bits with a remainder and subtracts
+the divisor whenever possible.  Thus these operations on polynomially
+many bits cost polynomial word work.  For an ordered pair of different
+ranks draw the first rank, then draw among one fewer positions and skip
+the rank already used.  This avoids a retry.
+
+Choose a sufficiently large fixed integer $C_4>60$ and use $b=C_4w$
+fractional bits.  The block sizes in Section~\ref{sec:tickets} before
+the final bounded weights are dyadic multiples of integer products,
+since $\eta=2^{-g}$ and $K_c$ is integral.  Hence they can be accumulated
+exactly on this grid.  Nonnegative paid lengths are rounded down to
+grid points within their reserved slots.  The constant parameters,
+including the denominator in $\alpha$, are fixed rationals or computed
+from the current dyadic $\eta$ and fixed rationals.  The sums in
+\eqref{eq:reciprocal} can be computed exactly with the stated common
+denominator.  For example successive binomial coefficients can be updated
+by multiplying by the next numerator and dividing by the next index
+before accumulating a term.  Use division to the chosen precision
+for reciprocals.
+
+For \eqref{eq:bucket} compute $(1-1/G)^{n'}$ by repeated squaring and
+multiplication, then take its maximum with $1/2$ before division into
+one.  At each multiplication of numbers in $[0,1]$ the propagated
+absolute error is at most the sum of the two input errors plus $2^{-b}$.
+Unfolding the powers into at most $O(n'+1)$ base factors bounds the
+error by $O((U+1)2^{-b})$.  Clipping cannot enlarge it and inversion
+on $[1/2,1]$ costs a factor at most four.  In particular all physical
+weights can be kept in their prescribed bounded intervals.
+
+To obtain a rank in a range of size $m'$ draw $(2C_4+12)w$ fresh bits
+as one integer $V$ and use
+\[
+ 1+\left\lfloor\frac{m'V}{2^{(2C_4+12)w}}\right\rfloor .
+\]
+Each rank has one of two consecutive preimage counts, so the variation
+cost is at most $m'2^{-(2C_4+12)w}$.  The pool draw on the grid and
+all other ranges have size at most $O(U^4 2^b)$ since $M\le3U^2$.
+This includes the area ranks, the archive split, the reservoir updates
+and the finite-probability choices.  A rational probability can first
+be rounded on the same grid.
+
+For an explicit error accounting, condition on the history until the
+first difference between exact and finite runs.  A grid slot can lose
+less than $2^{-b}$ of final length to downward rounding, and the
+change from computing its weight is at most its reserved length times
+$O(U\poly(w)2^{-b})$.  The number of slot combinations before padding the
+pool is $O(\poly(w)U^4)$, since each of four slot ranges is at most a
+fixed multiple of $U$.  The block boundaries already lie on the grid.
+Dividing by a pool of length at least one and adding all rank and
+probability perturbations gives a per-update variation bound of
+\[
+ O\!\left(\poly(w)\left[U^4 2^{-b}+
+             U^4 2^b\,2^{-(2C_4+12)w}\right]\right).
+\]
+This also bounds a coupling failure for all discrete choices in that
+update by matching their common probability masses.  Sum through at
+most $U$ updates, allowing for all earlier changes of retained records.
+Since $N\le U^4$, the density perturbation at any fixed prefix is
+$o(U^{-2})$.  In particular for the actual ordered law $\widehat P$,
+\[
+ N|\widehat P(f)-P(f)|\le x/16
+\]
+in the separated case for large $w$, because $x=c\eta\ge c/U$.
+An absolute per-target error $c/(16U^5)$ already suffices.  The
+constant margins in the direct cases also survive.  Rounding never
+enlarges the legal output set of a trial, and every random path
+completes in a bounded number of choices.
+
+\subsection{Charged storage and worst-path work}\label{sec:resources}
+We finish by specifying how the stores fit during an insertion, including
+updates where an old and a new representation coexist.
+
+\paragraph{Small clock.}
+Flat packed arrays can be scanned and rebuilt because every size on
+this clock is polynomial in $w$.  There are $O(L)$ possible raw
+indices.  List counts of $O(L)$ bits per fragment use $O(L^2)$ bits
+in total, besides a fixed number of full global counters.  A head
+retains $O(1+2^{u_i})$ full names with constant tags per fragment,
+hence $O(S_i)$ bits.  The bucket representation costs $O(S_i)$ bits
+including depth metadata.  Rebuild one array at a time and charge both
+copies.  The seeds and arithmetic scratch use $O(w)$ bits.  Bucket occurrences
+remain packed throughout the rebuild.
+
+\paragraph{Large clock.}
+The initial heads, permutation seeds, minimum orders and startup
+counters occupy $O(w)$ bits.  Allocate large suffix hash coefficients
+and per-suffix metadata only after $p'$.  An $O(w^3)$-bit
+allowance for a hash seed, depth counters and navigation at each
+such scale fits by \eqref{eq:diag}.  Empty structures start with
+empty roots.  The large stores never initialize all future slots.
+
+Implement each sorted gap sequence in a balanced search tree.  Keep
+gaps in order at the leaves, with the first difference measured from
+the predecessor even across a leaf boundary.  Separators, subtree
+sizes and boundary keys permit membership and rank search.  A layer
+of buckets starts a new sequence.  Each record takes at most $d_{\max}
+=O(w)$ bits.  Use leaves of capacity $8d_{\max}$ with at least
+$2d_{\max}$ occupied except for the root and boundary leaves.  On
+overflow split near half within one record.  On underflow combine
+with a neighbor, merging if the total fits and otherwise dividing
+near half.  A sequence of total encoded length $T$ uses
+$O(1+T/d_{\max})$ leaves.  For example a tree with two or three
+children per internal node and leaves at equal depth has logarithmic
+height.  Split a four-child node into two pairs on insertion.  On
+deletion, a one-child node borrows from a three-child sibling or
+merges with a two-child sibling, propagating to the root if needed.
+Creation of a new root or removal of a unary root preserves the depth
+condition.  These operations touch a constant number of nodes per
+level.  Each node uses $O(w)$ bits including pointers and counts.
+For multiple layers the additive leaf and root costs are covered by
+the depth metadata.
+
+Inserting a key changes only its gap and the successor's gap, adding
+at most $O(w)$ encoded bits.  Removing one tail record frees at least
+one bit, so $O(w)$ tail removals restore the cap even in the worst
+case.  Updating a later bit changes no code length.  Count simultaneous
+splits and temporary paths, whose $O(w^2)$ bits fit at these scales.
+Search for an earlier occurrence in every relevant opened fragment
+before truncation.  Update all open suffix structures for the new
+fact's list.  Rank lookup across fragments first sums subtree counts
+for the specified gate, then descends in the selected fragment.
+The number of fragments and levels scanned is $O(w)$, and each
+tree height is $O(w)$.  This lookup uses subtree counts and one path to the chosen leaf.
+
+\paragraph{Pages and copies.}
+Store a fixed-size archive area and rank-map columns separately from
+the sampling words of each granted page.  For sparse logical word
+addresses a balanced dictionary of live entries maps to physical
+slots with a constant number of words per entry.  The same two- or
+three-child tree rule uses logarithmic search and update work.  Manage
+freed slots on a charged list and append fresh slots by a counter in
+the available range.  The archive needs no relocation on promotion
+of a partial grant.  Page initialization and the addition of a fixed
+page's slots take constant word work per grant.  Metadata for a new
+committed range can be initialized lazily.
+
+On each clock successive ordinary fragments have strictly increasing
+levels, so the sum of their $S_i$ through the current index is at most
+twice the largest scale.  The fixed initial split changes this by at
+most a constant factor.  Each start contributes one fragment store and
+one suffix store per relevant list and coordinate.  The small clock
+never leads the global one.  Since $2^L<2W$, all these structures,
+all fixed independent copies, the level history, seeds, scratch,
+temporary paths and displays together occupy
+\[
+ O\!\left(W2^{u_{\sigma(t)}}\right)
+\]
+bits through update $t$.  By Lemma~\ref{lem:clock} a sufficiently
+large fixed page size covers the sampling words in the committed
+pages.  Including every partial grant still costs the same order.
+The address of any physical word fits at sufficiently large widths,
+since there are at most $2^{\fl{w/2}}$ pages of fixed size.  Counting
+addresses in addition to contents changes the bound by a constant
+factor.  Equation~\eqref{eq:eff} gives the required hard space bound.
+
+At each insertion commit any due level, apply the request rule, update
+the archive or the remaining-part reservoirs, and update every applicable
+sampling store.  Evaluate the display using the current list lengths
+and previously recorded levels.  Compute any crossing or suffix
+boundary by scanning at most $w+1$ indices.  Sum ticket capacities with
+$O(w)$-bit accumulators, and locate a selected combination by integer
+division.  The number of routes is $O(1+g)$ and the number of independent
+trials is fixed.  All arithmetic, updates, lookups and the explicit
+display therefore take $\poly(w)$ word work on each path.  The large
+constants in this construction are independent of $w$.  The bounds
+do not estimate practical running times.
+
+\begin{proof}[Completion of Theorem U]
+Lemma~\ref{lem:open} identifies the implemented reads with the analysis
+on the completed actual levels.  On every tape all successful
+nominations have true witnesses, every accepted pair has different
+cells and every exhausted path has a legal backup.  For $n<2$ the
+display is deterministic.  For $n\ge2$, Section~\ref{sec:directlaw}
+and Lemma~\ref{lem:margins}, with Section~\ref{sec:round}, place the
+density of every ordered target in $[1/4,7/4]$.  For an unordered
+pair $F=\{a,b\}$ its density is
+\[
+ \binom n2\Pr\{\mathrm{display}=F\}
+   =\frac{N\widehat P((a,b))+N\widehat P((b,a))}{2}.
+\]
+This proves \eqref{eq:law} with $\eps=3/4$ at every fixed prefix.
+The same program has the page, refusal and work bounds already proved.
+\end{proof}
+\end{document}
+

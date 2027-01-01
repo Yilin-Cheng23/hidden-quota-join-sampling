@@ -1,0 +1,26 @@
+CollegeMsg 65342 949 965 11.21
+bare [37, 24, 8, 0, 0]
+filter [37, 8, 8, 16, 153]
+min [20, 0, 0, 28, 192]
+oracle [37, 0, 0, 24, 61]
+bare 8.331 12256
+filter 8.341 12256
+min 8.334 12160
+oracle 8.327 12256
+Explicit 24.194 6857044
+Masks 14.036 87236
+Paths 5.292 14400
+filter faster 2
+email-Eu-core-temporal 104531 1251 1281 7.15
+bare [37, 24, 8, 0, 0]
+filter [37, 8, 8, 16, 153]
+min [20, 0, 0, 28, 192]
+oracle [37, 0, 0, 24, 61]
+bare 8.319 12736
+filter 8.338 12736
+min 8.29 12608
+oracle 8.3 12736
+Explicit 40.762 13484984
+Masks 15.778 87212
+Paths 5.35 16888
+filter faster 5

@@ -1,0 +1,20 @@
+time quota committed held target still_seeking archive operation survivors
+2 3 0 2 2 False (2,) grant (0, 1)
+8 3 1 3 4 True (2, 8) grant (0, 1)
+9 3 1 3 4 False (2, 8) internal denial (0, 1)
+10 4294967296 1 3 4 False (2, 8) idle (0, 1)
+32 4294967296 1 4 4 False (2, 8, 32) grant (0,)
+33 4294967296 1 4 4 False (2, 8, 32) idle (0,)
+truth 0 direct denials [9] physical denials/internal/flips/evaluations [] [9] [] 8
+2 3 0 2 2 False (2,) grant (0, 1)
+8 3 1 3 4 True (2, 8) grant (0, 1)
+9 3 1 3 4 False (2, 8) internal denial (0, 1)
+10 3 1 3 4 False (2, 8) idle (0, 1)
+32 3 1 3 4 False (2, 8) denial (1,)
+33 4294967296 1 3 4 False (2, 8) idle (1,)
+truth 1 direct denials [9, 32] physical denials/internal/flips/evaluations [32] [9] [32] 8
+B ending at 32: physical [32] flippable []
+w=8,d=9 fallback: no evaluator calls
+allocation-only w=8 schedules, (pair,truth) checks 330 108570
+pairs 2 all marginals 1/2 relative errors 2 1 1 1 1 2
+pairs 6 all marginals 1/2 relative errors 0 0 0 0 0 0

@@ -1,0 +1,12 @@
+65 4 ideal e,h,r,deleted 1491 1427 1557 [31, 32, 33]
+65 4 held e,h,r,deleted 1493 1429 1559 [31, 32, 33]
+public 12 (196, 1497, 717, 717) 3127
+discount surplus at j 1
+32,31,33 (1429, 197, 718, 718) (1429, 196, 2, 1497) (1429, 196, 1497, 2)
+65 2 ideal e,h,r,deleted 1493 1429 1559 [31, 32, 33]
+65 2 held e,h,r,deleted 1495 1431 None [12, 21, 32]
+public 12 (197, 1497, 717, 717) 3128
+discount surplus at j 0
+toy gates,primary success,absence success 1/256 27/64 29791/32768
+toy route without failure,positive lost,veto missed 1/7 1/8 1/56
+seven-count rational margin control cases 36

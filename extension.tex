@@ -1,0 +1,223 @@
+\clearpage
+\section{How much accuracy can a known supply buy?}\label{sec:precision}
+Here $k$ is a fixed sample capacity, unrelated to the number of alternatives
+in L3. At a fixed prefix write $l=\min(k,n)$. Require a legal $l$-set $S$
+on every tape, with each such set having probability in
+$(1\pm\eps)/\binom nl$ (inclusive). As in L1 the input and the service are
+fixed before any random words. We charge all state, including scratch and
+the display. No independence between displayed sets is required.
+
+\paragraph{Statement.}
+For each sufficiently large $w$ consider a single known schedule
+\[
+ a=\ceil{(w-4L)/8},\quad D=2^a,\quad
+ C(t)=\min\{\sqrt{t},D\},\quad K(t)=\fl{WC(t)} .
+\]
+It satisfies $A_{32}$, has at most one additional page per insertion,
+and even a program told the schedule in advance has at most
+$O(WD)=O(U^{1/8}\sqrt W)$ bits. Fix $k\ge2$, $\eps<3/4$ and a uniform
+program. At each sufficiently large width, some stream on this schedule
+violates the contract. For $2\le r\le\min(k,6)$
+a second obstruction, using just two groups, applies whenever
+\[
+ \eps<\frac{2^r-1}{2^r+1}.
+\]
+The obstructions require only one final display but legality for every
+possible input and tape. Unused groups may stay empty. In particular, at
+$k=2$ the upper bound of Supplement U attains the smallest possible
+\emph{fixed} error for the whole class. At $k\ge3$ these bounds exclude
+the entire interval of Theorem L. No existence result at equality for
+larger capacities follows.
+
+Indeed $q(t)=\fl{C(t)}$ and $b_z=\min\{\fl{(z-1)/2},a\}$ for $z\ge1$.
+For $z\le3a$ the term $6b_z+32$ covers $z$. Otherwise both levels are $a$
+and $Z(z)\le Z(w)=w-2\log W+6\le8a+2L+8$. The growth ratio follows
+directly from the square root and the cap. All these claims concern large $w$.
+
+\subsection{A response without extra random words}
+For $r\le k$ and a fixed target $F$ of $r$ distinct cells, evaluate the
+following function of the actual display:
+\[
+ Y_F(S)=
+ \begin{cases}
+ \mathbf 1\{F\subseteq S\}/\binom{|S|}r,& |S|\ge r,\\
+ 0,& |S|<r .
+ \end{cases}
+\]
+On every fixed input with $F$ legal, summing the whole-set guarantee gives
+\begin{equation}\label{eq:project}
+ \E_\omega Y_F(S)\in
+ (1\pm\eps)\frac{\binom{n-r}{l-r}}{\binom nl\binom lr}
+ =\frac{1\pm\eps}{\binom nr}.
+\end{equation}
+This also holds when $n<k$. We never ask the program to subsample. Thus no
+random rank, state, service reply, or resource allowance changes. In
+particular, for $r=2$ the same proof as L4--L8 yields the conditional
+refusal lower bound for larger capacities. Its premise of a correct
+program will fail on the full class. Bounds on single-cell marginals
+would not imply \eqref{eq:project}.
+
+\subsection{A common test for both obstructions}
+Use $P=2^{2\fl{w/2}-8}$, $R=\sqrt P$ and $V=2^{w-5}$. Allocate a disjoint
+domain of size $V$ per segment, two per row, one for users and one for files.
+There are at most twelve domains and a fresh name for a final fixed user of
+group 3. As in L4, use one independent uniform name per equal slot, in order,
+in each block of each segment. The target per segment is uniform and
+independent of all reference blocks and of other targets. The two targets
+of a row define one cell. A source specifies one sole witness label per
+row. In each segment miss until that label and hit it and all subsequent
+labels, conditioning slots independently given targets. The two axis orders
+are reversed. Source $\star$ hits all blocks. All constructed streams are
+legal. Random input laws here average inequalities valid for fixed streams.
+
+Record entry and every block exit before the last fixed fact. Replace $v_f$
+of L5 by the conditional expectation of $Y_F$ after this fact given the
+record and targets. It lies in $[0,1]$ and is a common function of the final
+state and targets. Indeed for any finite consumed prefix of the private
+words the remaining words have their original independent law. Summing
+over consumed prefixes that reach an exit preserves this law, even with
+variable work. Factorization \eqref{eq:factor} applies with $2r$ segments.
+A positive response forces both locks for some witness in every row:
+otherwise choose a possible miss per label in that row. The misses can
+coexist by the conditional product. The same final state could now display
+a nonexistent cell with positive probability. Since each source has unique
+witnesses, positive records for different sources are disjoint given targets.
+
+Write $s$ for the number of sources excluding $\star$. In each test the
+total rectangle area $M$ is fixed and $\Theta(P)$, with $n=M-o(P)$ uniformly.
+For a marked miss $i$ put $\delta_i=(1-\widehat p_i/p_i)_+$ as in L5.
+Applying \eqref{eq:project}, then subtracting the $\star$ mass on the
+disjoint supports as in L5, gives
+\begin{equation}\label{eq:multi}
+ \frac{r!}{M^r}\big[s(1-\eps)-(1+\eps)-o(1)\big]
+ \ \le\ \sum_f\E_f v_f-\E_\star v_\star
+ \ \le\ 2\sum_{f,i}\sqrt{\E_f v_f\ \E_f[v_f\delta_i^2]}.
+\end{equation}
+Indeed changing a miss into a hit uses the same likelihood ratio as
+in L5, with $p_i\le1/8$. There are constantly many terms. Since
+$\E_f v_f=O(P^{-r})$, a positive constant gap requires
+$P^r\E_f[v_f\delta_i^2]=\Omega(1)$ for at least one term.
+
+Write $H$ for a bit bound on a complete configuration at every block
+boundary. We may take $H=O(WD)$ by L6. At every fixed entrance the mean
+posterior divergence from the fresh block prior is at most $H$ bits.
+Applying \eqref{eq:slot} to the first forced hit or to a marked miss
+in a segment of block length $\ell$ yields costs
+\begin{equation}\label{eq:firstonly}
+ \text{lock}\ \le O\left(\frac{H}{\ell\log(V/\ell)}\right),\qquad
+ \text{mark}\ \le O(H/\ell).
+\end{equation}
+A singleton lock costs at most one. Each preceding miss changes mass
+by at most two. Later transitions in that segment integrate to one. Keep
+the mark instead of the lock on its segment, and the first-hit lock on
+all others. Conditional on the past, the next segment has a fresh target
+and the estimates hold at every entrance, so integrate backwards as in L7.
+No independence of locks, second-hit estimate, or conditioning on eventual
+display success is involved.
+
+\subsection{Two labels for larger samples}\label{sec:binary}
+Use all $2^r$ strings on labels 1 and 3. In each row the blocks are
+$X_3,X_1,Z_1,Z_3$ with lengths $P,1,P,1$. Including the last user,
+the length is $2r(P+1)+1\le U$, the area is $M=2r^2P+r$, and at most
+$r^2$ cells are counted twice. A row with witness 1 misses only $X_3$,
+and one with witness 3 misses only $Z_1$. In either case that miss is
+opposite a required long lock. Multiply each row cost by $P$. An
+unmarked row costs $O(H)$ and the marked row costs $O(H^2/P)$.
+Thus
+\[
+ P^r\E_f[v_f\delta_i^2]=O(H^{r+1}/P).
+\]
+At a fixed positive gap, some input requires a state budget of
+$\Omega(U^{1/(r+1)})$ bits. For $r\le6$ this exceeds
+$O(U^{1/8}\sqrt W)$. At $r=7$ this comparison alone fails. With $r=3$,
+already $\eps<7/9$ forces $\Omega(U^{1/4})$ bits, even for a single known
+supply and two nonempty groups. Other fixed labels can be left empty.
+
+\subsection{Seven sources for the pair threshold}\label{sec:seven}
+Set $B=2^{\fl{L/2}}$, $T=RB$, $S'=R/B$. Use two rows of lengths
+\[
+\begin{array}{ccc|ccc}
+ X_3&X_2&X_1&Z_1&Z_2&Z_3\\ \hline
+ P&T&1&P&S'&1
+\end{array}
+\qquad
+ \mathcal F_7=\{11,12,13,21,22,31,33\}.
+\]
+These are seven single-witness sources. Total length is
+$4P+2(T+S')+5\le U$. We have $M=12P+2$, and the sum of pairwise
+intersections is at most $4(T+S'+1)=o(P)$ by taking the smaller side on
+each axis. All slot counts divide $V$ for sufficiently large widths.
+
+A long lock costs $O(DW/P)$ because $\log(V/P)$ is only 3 or 4.
+A middle lock costs $O(D/T)$ or $O(D/S')$ since both log slot sizes
+are $\Omega(W)$. A mark retains its $W$ factor. Multiplying each
+row cost by $P$ gives the following bounds up to constants.
+\[
+\begin{array}{c|c|c|c|c}
+ \text{label}&\text{unmarked}&\text{possible mark}&
+ \text{marked row}&\text{other row, maximum}\\\hline
+ 1&DW&X_3,X_2&D^2W^2/T&D^2\\
+ 2&D^2&X_3,Z_1&D^2W/S'&D^2\\
+ 3&DW&Z_1,Z_2&D^2W^2/S'&DW
+\end{array}
+\]
+For example, marking $X_2$ with witness 1 costs $P(DW/T)(DW/P)$.
+With witness 2, the opposite lock has length at least $S'$. With
+witness 3 the mark may have length $S'$, but neither 23 nor 32 occurs.
+Since $D^4=O(R/W^2)$, multiplying the last two columns yields respectively
+$O(1/B)$, $O(B/W)$ and $O(WB/D)$, all $o(1)$. Inserting 23 or 32
+would allow the uncontrolled bound $O(D^4W^2/S')=O(B)$.
+The seven retained sources suffice since
+$7(1-\eps)-(1+\eps)=6-8\eps$. This proves the claimed impossibility
+for fixed $\eps<3/4$. This argument does not exclude equality.
+The eight-source comparison for refusals in L5 uses different lengths
+and a merged source, and stops at a different error.
+
+\clearpage
+\section{When do the entries have a common schedule?}\label{sec:floor}
+For any nondecreasing level vector $b$ of L1 write
+\[
+ d(b)=\max_{0\le x\le w}\{Z(x)-6b_x-2b_{x-b_x}-2L\}.
+\]
+If $b\le c$ coordinatewise, then $d(c)\le d(b)$. To see this, use
+\eqref{eq:two} with $b,d(b)$ in place of $\beta,16$ (its first
+paragraph only uses monotonicity, integrality, $b_0=0$ and the slope
+bound). Set $s=x,t=x-c_x$ and $u=c_x-b_x\ge0$. Then
+\[
+ Z(x)\le Z(x-u)+u\le 6c_x+2c_{x-c_x}+2L+d(b)-5u.
+\]
+A local increase can shift the earlier index to a smaller level.
+The comparison is for the maximum over all indices.
+
+Let $b^*=\min_i b^{(i)}$ pointwise. It comes from the minimum quota,
+realized for example by $K^*(t)=W\min_i q_i(t)$. Every common lower
+schedule has levels at most $b^*$. Thus $d(b^*)$ is the smallest possible
+real slack. Moreover
+\[
+ d(b^*)=\max_{i,j}d(\min(b^{(i)},b^{(j)})).
+\]
+One inequality is monotonicity. At an index $x$ attaining the left side,
+take minimizers at $x$ and $x-b_x^*$. Their pair has exactly the same
+two levels at these indices, giving the reverse inequality. This tests
+existence, without giving free evaluation access to an oversized list.
+For $d\le w$ one can take the minimum at request time by scanning the
+entries, using $O(w)$ scratch and polynomial work, if the floor is known
+to meet the condition. A predicted grant must still be requested.
+
+For the first two entries of L3 let $h=h_0$, $x=x_0$, $y=x-d_0$,
+and write $p_0=a_0$. By \eqref{eq:rawcap} the alternative gives
+$b^*_x\le d_0$ and low gives $b^*_y\le p_0$. Put $u=d_0-b^*_x$.
+Using the shifted bound at $x,y$ and $Z(x)\le Z(x-u)+u$ yields
+\[
+ d(b^*)\ge 2h-2\log(W/(W-x))+5u.
+\]
+For every entry the raw levels differ from those of any other entry by
+at most $h$. The minimum in \eqref{eq:c} and the two-index delay preserve
+this bound. At any index choose an entry attaining the minimum there.
+Its earlier index is unchanged for the minimum schedule, and the earlier
+level falls by at most $h$. Lemma~\ref{lem:smooth} now gives
+$d(b^*)\le25+2h$, also for the entire list. Since $x<w/3$ and
+$h=5(1+\fl{\log J})$, the optimal slack is $10\log w+O(1)$ when the first
+alternative is present. This rules out any common $A_{32}$ schedule for
+sufficiently large $w$. A cheaper algorithm need not run on a common
+schedule. L4--L8 supply the separate lower bound for arbitrary programs.

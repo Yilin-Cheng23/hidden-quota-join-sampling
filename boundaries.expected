@@ -1,0 +1,15 @@
+subset projections 325
+seven sources, worst U,W powers 28 0 -1/2
+excluded 23/32, worst U,W powers 0 1/2
+binary 2 8 3/5 -5/8 3/2
+binary 3 24 7/9 -1/2 2
+binary 4 64 15/17 -3/8 5/2
+binary 5 160 31/33 -1/4 3
+binary 6 384 63/65 -1/8 7/2
+r=7 excluded: bound fails to vanish at this budget
+w,h,x,y,integer deficits(low,alt,floor),levels x,y 40960 15 10512 9197 [8, 8, 32] [(1329, 1280), (1315, 1294), (1315, 1280)]
+w,h,x,y,integer deficits(low,alt,floor),levels x,y 40992 15 10520 9204 [8, 8, 33] [(1330, 1281), (1316, 1295), (1316, 1281)]
+w,h,x,y,integer deficits(low,alt,floor),levels x,y 81920 20 21004 18369 [12, 12, 42] [(2654, 2560), (2635, 2579), (2635, 2560)]
+w,h,x,y,integer deficits(low,alt,floor),levels x,y 122880 20 31454 27504 [11, 11, 43] [(3969, 3840), (3950, 3859), (3950, 3840)]
+w,h,x,y,integer deficits(low,alt,floor),levels x,y 122881 20 31454 27504 [12, 12, 43] [(3969, 3840), (3950, 3859), (3950, 3840)]
+width, sequences, unit lifts, adverse local changes 12 3876 14688 1

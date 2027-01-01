@@ -1,0 +1,9 @@
+width,list,cap 122880 1 20 low refusal/suppression 0 10156 before own end [] maximum 0
+width,list,cap 122880 2 20 low refusal/suppression 1 10155 before own end [1] maximum 1
+width,list,cap 122880 4 20 low refusal/suppression 3 10153 before own end [1, 1, 1] maximum 3
+width,list,cap 122880 8 20 low refusal/suppression 7 10149 before own end [1, 1, 1, 1, 1, 1, 0] maximum 7
+width,list,cap 122880 12 20 low refusal/suppression 11 10145 before own end [1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 0] maximum 11
+width,list,cap 40960 4 5 low refusal/suppression 3 3302 before own end [0, 1, 0] maximum 3
+supply width,list,max ceil defects(raw,minorant,quota),integer probes 40960 4 [8, 8, 8] 112
+supply width,list,max ceil defects(raw,minorant,quota),integer probes 40961 4 [9, 9, 9] 112
+supply width,list,max ceil defects(raw,minorant,quota),integer probes 122880 12 [11, 11, 11] 1008
