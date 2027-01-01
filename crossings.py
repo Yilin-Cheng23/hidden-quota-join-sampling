@@ -29,8 +29,22 @@ def slack(c):
     peak = max(range(w+1), key=defect)
     return defect(peak), b[y], b[x]
 
+def floor_check(pair):
+    b = levels(list(map(min, zip(*pair))))
+    def exponent(i):
+        return i - 6*b[i] - 2*b[i-b[i]] - 2*L
+    # Compare 2^deficit exactly. The common denominator is W^2.
+    top = max(map(exponent, range(w+1)))
+    # W^2 < 2^(2L), so an exponent more than 2L below top cannot win.
+    candidates = (i for i in range(w+1) if exponent(i) >= top - 2*L)
+    best = max(candidates, key=lambda i: (W-i)**2 << (exponent(i)-top+2*L))
+    for i in (x, best):
+        need = exponent(i)+1 - (W*W // ((W-i)**2)).bit_length()
+        print("floor index, levels, integer slack", i, b[i], b[i-b[i]], need)
+
 single = [slack(c) for c in offers]
 print("indices", y, x, "slack and levels", single[:2])
+floor_check(offers[:2])
 print("d max_individual_slack floor_slack refusals suppressed max_refusals early_gap final_gap")
 for d in (2,4,8,12):
     public = offers[:d]

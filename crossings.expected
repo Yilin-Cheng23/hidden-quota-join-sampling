@@ -1,4 +1,6 @@
 indices 27504 31454 slack and levels [(11, 3840, 3969), (11, 3859, 3950)]
+floor index, levels, integer slack 31454 3950 3840 40
+floor index, levels, integer slack 31457 3950 3840 43
 d max_individual_slack floor_slack refusals suppressed max_refusals early_gap final_gap
 2 11 43 1 10155 1 18 0
 4 11 43 3 10153 3 18 0
